@@ -1,7 +1,7 @@
 {
   "name": "guess-the-district",
   "description": "A daily web game about India's districts, in English and Hindi",
-  "homepage": "https://goldi0002.github.io/guess-the-district/",
+  "homepage": "https://www.kaunsazila.in/",
   "repository": "github:goldi0002/guess-the-district",
   "private": true,
   "type": "module",

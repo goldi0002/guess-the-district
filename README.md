@@ -3,9 +3,9 @@
 A daily web game about India's districts, in English and Hindi. Everyone gets the same mystery district, and a
 new one arrives at midnight India time.
 
-**[Play today's district](https://goldi0002.github.io/guess-the-district/)**
+**[Play today's district](https://www.kaunsazila.in/)**
 
-[![A kilometre stone with a question mark beside a road, and a green sign that says Guess the District](preview.jpg)](https://goldi0002.github.io/guess-the-district/)
+[![A kilometre stone with a question mark beside a road, and a green sign that says Guess the District](preview.jpg)](https://www.kaunsazila.in/)
 
 [![Tests](https://github.com/goldi0002/guess-the-district/actions/workflows/test.yml/badge.svg)](https://github.com/goldi0002/guess-the-district/actions/workflows/test.yml)
 

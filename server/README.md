@@ -11,6 +11,9 @@ The game works the same without it. It is off until its address is filled in at 
 There is no name, account, location, device or list of a player's guesses. The sender's internet address is
 used for a moment to limit floods, and is not stored by this code. Cloudflare handles it, as any web host does.
 
+`SITE` in `wrangler.toml` is the game's address. If the game moves, change it and put the counter online again, or it
+refuses every result.
+
 There is no login, so a determined person could still send made-up results. Treat the totals as a guide.
 
 ## Try it on this computer

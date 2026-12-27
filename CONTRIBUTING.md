@@ -22,6 +22,7 @@ never mix old and new files. A test fails if you forget.
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline play and the home-screen app |
 | `preview.jpg` | The picture shown when the link is shared, drawn by `scripts/preview.html` |
 | `docs/` | Screenshots for the README |
+| `CNAME` | The game's own web address, for GitHub Pages. Don't delete it |
 
 Offline play is off on localhost, so it can't hide your edits. To try it, open http://localhost:4173/?offline.
 

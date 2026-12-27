@@ -4,7 +4,7 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-SITE = "https://goldi0002.github.io"
+SITE = "https://www.kaunsazila.in"
 LEAST_PLAYERS = 50 # totals stay hidden until this many people have played that day
 
 [[d1_databases]]
