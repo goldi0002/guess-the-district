@@ -23,7 +23,7 @@ Words in `{curly brackets}` are filled in by the game and must stay as they are.
 | stone.left | {n} try left / {n} tries left | {n} कोशिश बाकी / {n} कोशिशें बाकी |
 | stone.won | Found in {n} of {max} | {max} में से {n} कोशिश में मिला / {max} में से {n} कोशिशों में मिला |
 | stone.lost | This was the answer | यह था सही जवाब |
-| practice.state | State | राज्य |
+| practice.state | Practice in state | अभ्यास के लिए राज्य |
 | practice.any | Any state | कोई भी राज्य |
 | guess.label | Your guess | आपका अंदाज़ा |
 | guess.in-state | Type a district | ज़िले का नाम लिखें |

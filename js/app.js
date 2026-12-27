@@ -603,7 +603,9 @@ $('install-tip').hidden = matchMedia('(display-mode: standalone)').matches || na
 
 // Offline play. On a computer used for editing, saved files would hide changes, so there it needs ?offline.
 const editing = ['localhost', '127.0.0.1'].includes(location.hostname) && !new URLSearchParams(location.search).has('offline');
-if (!editing) navigator.serviceWorker?.register('sw.js').catch(() => {}); // the game works without it
+// Browsers inside apps, such as Claude's, refuse it and put an error in the console each time.
+const insideApp = /\b(Claude|Electron)\//.test(navigator.userAgent);
+if (!editing && !insideApp) navigator.serviceWorker?.register('sw.js').catch(() => {}); // the game works without it
 
 function tick() {
   const mins = Math.ceil(msToNextDay(Date.now()) / 60000);

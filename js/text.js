@@ -23,7 +23,7 @@ const en = {
   'stone.won': 'Found in {n} of {max}',
   'stone.lost': 'This was the answer',
 
-  'practice.state': 'State',
+  'practice.state': 'Practice in state',
   'practice.any': 'Any state',
   'guess.label': 'Your guess',
   'guess.in-state': 'Type a district',
@@ -126,7 +126,7 @@ const hi = {
   'stone.won': { one: '{max} में से {n} कोशिश में मिला', other: '{max} में से {n} कोशिशों में मिला' },
   'stone.lost': 'यह था सही जवाब',
 
-  'practice.state': 'राज्य',
+  'practice.state': 'अभ्यास के लिए राज्य',
   'practice.any': 'कोई भी राज्य',
   'guess.label': 'आपका अंदाज़ा',
   'guess.in-state': 'ज़िले का नाम लिखें',
