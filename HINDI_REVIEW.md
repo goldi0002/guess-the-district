@@ -121,3 +121,14 @@ Words in `{curly brackets}` are filled in by the game and must stay as they are.
 | collection.left.one | 1 district still to find | 1 ज़िला खोजना बाकी है |
 | collection.left.many | {count} districts still to find | {count} ज़िले खोजने बाकी हैं |
 | collection.practise | Practise {state} | {state} का अभ्यास करें |
+
+## js/counter.js
+
+| Key | English | Hindi |
+| --- | --- | --- |
+| counter.title | How everyone did | बाकी लोगों ने कैसा खेला |
+| counter.summary | {n} people have played so far. {percent}% found it. | अब तक {n} लोग खेल चुके हैं। {percent}% ने सही पहचाना। |
+| counter.missed | Missed | नहीं मिला |
+| counter.you | You | आप |
+| counter.first | Most common wrong first guess: {name} | सबसे आम पहला गलत अंदाज़ा: {name} |
+| counter.help | When you finish the daily game, your guesses are added to everyone's totals. Nothing that identifies you is stored. | रोज़ का खेल पूरा होने पर आपके अंदाज़े सबके कुल नतीजों में जुड़ जाते हैं। आपकी पहचान बताने वाली कोई जानकारी नहीं रखी जाती। |

@@ -4,11 +4,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { TEXT as MAIN_TEXT, makeT, pickLanguage } from '../js/text.js';
 import { TEXT as REVEAL_TEXT } from '../js/reveal.js';
 import { TEXT as COLLECTION_TEXT } from '../js/collection.js';
+import { TEXT as COUNTER_TEXT } from '../js/counter.js';
 import { search, exactMatch, normalise, shareText } from '../js/logic.js';
 import { DISTRICTS } from '../js/data.js';
 
 // Every screen's words together, as the game uses them
-const TEXT = Object.fromEntries(['en', 'hi'].map((l) => [l, { ...MAIN_TEXT[l], ...REVEAL_TEXT[l], ...COLLECTION_TEXT[l] }]));
+const TEXT = Object.fromEntries(['en', 'hi'].map((l) => [l, { ...MAIN_TEXT[l], ...REVEAL_TEXT[l], ...COLLECTION_TEXT[l], ...COUNTER_TEXT[l] }]));
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const forms = (entry) => (typeof entry === 'string' ? [entry] : [entry.one, entry.other]);
 const gaps = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();

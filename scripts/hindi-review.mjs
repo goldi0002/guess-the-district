@@ -10,7 +10,7 @@ const out = [
   'Made by `node scripts/hindi-review.mjs`. Correct the Hindi in the file named above each table, not here.', '',
   'Words in `{curly brackets}` are filled in by the game and must stay as they are. `one / many` pairs are for a count of 1 and for other counts.',
 ];
-for (const file of ['js/text.js', 'js/reveal.js', 'js/collection.js']) {
+for (const file of ['js/text.js', 'js/reveal.js', 'js/collection.js', 'js/counter.js']) {
   const url = new URL(file, root);
   if (!existsSync(url)) continue;
   const { TEXT } = await import(url);

@@ -6,7 +6,8 @@ In hard mode the state is hidden for three guesses. Practice mode gives unlimite
 a dot picture shows where the district is, and every district found joins a collection. The game can be played in
 English or Hindi. Everything is saved in the browser.
 
-It is a static site: plain HTML, CSS and JavaScript, with no server or login.
+It is a static site: plain HTML, CSS and JavaScript, with no login. It needs no server, apart from an
+optional counter for everyone's daily results.
 
 ## Run it
 
@@ -26,6 +27,7 @@ Offline play is off on localhost, so it can't hide your edits. To try it, open h
 - `js/reveal.js`, `js/collection.js`: the dot picture and the "Your India" collection, each with its own words and CSS file
 - `js/facts.js`, `js/names-hi.js`: facts and Hindi names, from Wikidata. `npm run build-extra` rebuilds them
   and `EXTRA_DATA_REPORT.md`; run it after `build-data`. `scripts/fetch-extra.mjs` downloads fresh data
+- `js/counter.js`, `server/`: the optional counter behind "How everyone did". See [server/README.md](server/README.md)
 - `js/scenes.js`: paints the scenery behind the stone, lit by the time of day in India
 - `sw.js`: keeps a copy of the game for playing offline
 - `manifest.webmanifest`, `icons/`: name and icons for the home-screen app

@@ -1,0 +1,21 @@
+# Settings for Cloudflare. The steps are in server/README.md.
+name = "guess-the-district-counter"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SITE = "https://goldi0002.github.io"
+LEAST_PLAYERS = 50 # totals stay hidden until this many people have played that day
+
+[[d1_databases]]
+binding = "DB"
+database_name = "guess-the-district"
+database_id = "d4a7633c-f328-4762-8131-a5c14cadc17b"
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 } # results a minute from one address
+
+[triggers]
+crons = ["0 20 * * *"] # clears old receipts at 1:30 am in India

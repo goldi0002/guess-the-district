@@ -204,10 +204,13 @@ dialog button { width: 100%; }
 #totals div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } /* numbers line up when a label wraps */
 #totals dt { font-size: 0.875rem; line-height: var(--tight); }
 #totals dd { font-size: 1.75rem; font-weight: 700; line-height: var(--tight); }
-#spread { display: grid; gap: 0.25rem; padding: 0; list-style: none; }
-#spread li { display: grid; grid-template-columns: 4.25rem 1fr; align-items: center; }
-:root:lang(hi) #spread li { grid-template-columns: 5rem 1fr; }
-#spread .bar { min-width: 1.75rem; padding: 0.125rem 0.5rem; background: var(--board); color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
+.spread { display: grid; gap: 0.25rem; padding: 0; list-style: none; }
+.spread li { display: grid; grid-template-columns: 4.25rem 1fr; align-items: center; }
+:root:lang(hi) .spread li { grid-template-columns: 5rem 1fr; }
+.spread .bar { min-width: max-content; padding: 0.125rem 0.5rem; background: var(--board); color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
+.spread .mine { font-weight: 700; }
+.spread .mine .bar { background: var(--paint); color: var(--ink); }
+#everyone { display: grid; gap: 0.5rem; margin: 1.25rem 0; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; } .petal { display: none; } }

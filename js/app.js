@@ -2,6 +2,9 @@ import { DISTRICTS, ORDER } from './data.js';
 import { TEXT, makeT, pickLanguage } from './text.js';
 import { TEXT as REVEAL_TEXT, drawReveal } from './reveal.js';
 import { TEXT as COLLECTION_TEXT, COLLECTION_KEY, addFound, cleanFound, drawCollection } from './collection.js';
+import {
+  TEXT as COUNTER_TEXT, COUNTER_KEY, counterAddress, newReport, cleanReport, cleanTotals, sendReport, loadTotals, totalRows,
+} from './counter.js';
 import { terrainFor, timeOfDay, sceneLayers, paintLayer } from './scenes.js';
 import {
   MAX_GUESSES, DIRECTIONS, distanceKm, directionIndex, dayNumber, dailyId, msToNextDay, closeness,
@@ -34,7 +37,7 @@ function el(tag, className = '', text = '') {
 }
 
 // Language. Saved games hold ids and English state names, so they work the same in both languages.
-const TEXT_TABLES = [TEXT, REVEAL_TEXT, COLLECTION_TEXT]; // screens in other files keep their own words
+const TEXT_TABLES = [TEXT, REVEAL_TEXT, COLLECTION_TEXT, COUNTER_TEXT]; // screens in other files keep their own words
 let lang = pickLanguage(read(LANGUAGE_KEY), navigator.languages);
 let t = makeT(lang, ...TEXT_TABLES);
 let hindi = NO_HINDI; // Hindi names, loaded only when needed. Until then, or if that fails, names stay in English.
@@ -192,6 +195,8 @@ function render({ fresh = false } = {}) {
     if (isDaily) tick();
     showPlace(answer, guesses);
   }
+  if (isDaily && over) joinTotals();
+  showTotals();
   $('collected').textContent = state === 'won' ? collectedText(answer.state) : '';
 }
 
@@ -217,6 +222,47 @@ async function showFacts(answer) {
   if (hq) rows.push([t('fact.hq'), (lang === 'hi' && hq.hi) || hq.en]);
   if (pop) rows.push([t('fact.pop', { year: popYear }), pop.toLocaleString('en-IN')]);
   $('facts').replaceChildren(...rows.flatMap(([label, value]) => [el('dt', '', label), el('dd', '', value)]));
+}
+
+// How everyone did
+const counter = counterAddress(location.hostname);
+let totals = null, joining = false;
+/** Sends today's finished game once, then gets the day's totals. If it fails, the next visit tries again. */
+async function joinTotals() {
+  if (!counter || joining) return;
+  joining = true;
+  let report = cleanReport(read(COUNTER_KEY), day);
+  if (report?.day !== day) {
+    report = newReport(day, daily.save);
+    write(COUNTER_KEY, report);
+  }
+  try {
+    const got = await (report.sent ? loadTotals(counter, day) : sendReport(counter, report));
+    if (!report.sent) write(COUNTER_KEY, { ...report, sent: true });
+    totals = cleanTotals(got, day);
+    showTotals();
+  } catch { joining = false; }
+}
+/** Yesterday's game, if it was finished without internet. */
+async function sendLateReport() {
+  const report = cleanReport(read(COUNTER_KEY), day);
+  if (!counter || !report || report.sent || report.day === day) return;
+  try {
+    await sendReport(counter, report);
+    if (read(COUNTER_KEY)?.day === report.day) write(COUNTER_KEY, { ...report, sent: true });
+  } catch { /* the next visit tries again */ }
+}
+function showTotals() {
+  const { guesses } = daily.save, state = status(daily.save, dailyAnswer.id);
+  const show = totals && game === daily && state !== 'playing'; // never before the game is over
+  $('everyone').hidden = !show;
+  if (!show) return;
+  const { played, missed, first } = totals, percent = (n) => Math.round((n / played) * 100);
+  $('everyone-summary').textContent = t('counter.summary', { n: played.toLocaleString('en-IN'), percent: percent(played - missed) });
+  const rows = totalRows(totals, state === 'won' ? guesses.length : 'X', t);
+  drawBars($('everyone-spread'), rows.map(([label, n, mine]) => [label, n, `${mine ? `${t('counter.you')} ` : ''}${percent(n)}%`, mine]));
+  const common = first && byId.get(Number(first.id)) || byId.get(first?.id); // newer districts have ids like Q147011
+  $('everyone-first').textContent = common ? t('counter.first', { name: nameOf(common) }) : '';
 }
 
 // Scenery. It is repainted only when the landscape, the light or the size changes.
@@ -464,20 +510,23 @@ $('mode-practice').addEventListener('click', () => setMode('practice'));
 // Help and stats
 const inJharkhand = (name) => DISTRICTS.find((d) => d.state === 'Jharkhand' && d.name === name);
 const example = { guess: inJharkhand('East Singhbhum'), answer: inJharkhand('Ranchi') };
-function showStats() {
-  if (syncDaily()) render();
-  const { stats } = daily.save, s = summary(stats);
-  $('totals').replaceChildren(...[['played', s.played], ['won', `${s.percent}%`], ['streak', currentStreak(daily.save, day)], ['best', stats.best]]
-    .map(([key, value]) => { const div = el('div'); div.append(el('dt', '', t(`stats.${key}`)), el('dd', '', value)); return div; }));
-  const rows = [...stats.wins.map((n, i) => [t('stats.tries', { n: i + 1 }), n]), [t('stats.missed'), stats.losses]];
+/** Fills a list with bars: [label, size, text on the bar, is it the player's own]. */
+function drawBars(list, rows) {
   const most = Math.max(1, ...rows.map((r) => r[1]));
-  $('spread').replaceChildren(...rows.map(([label, n]) => {
-    const li = el('li'), track = el('span'), bar = el('div', 'bar', n);
+  list.replaceChildren(...rows.map(([label, n, text, mine]) => {
+    const li = el('li', mine ? 'mine' : ''), track = el('span'), bar = el('div', 'bar', text);
     bar.style.width = `${(n / most) * 100}%`;
     track.append(bar);
     li.append(el('span', '', label), track);
     return li;
   }));
+}
+function showStats() {
+  if (syncDaily()) render();
+  const { stats } = daily.save, s = summary(stats);
+  $('totals').replaceChildren(...[['played', s.played], ['won', `${s.percent}%`], ['streak', currentStreak(daily.save, day)], ['best', stats.best]]
+    .map(([key, value]) => { const div = el('div'); div.append(el('dt', '', t(`stats.${key}`)), el('dd', '', value)); return div; }));
+  drawBars($('spread'), [...stats.wins.map((n, i) => [t('stats.tries', { n: i + 1 }), n, n]), [t('stats.missed'), stats.losses, stats.losses]]);
   $('stats').showModal();
 }
 $('open-found').addEventListener('click', () => {
@@ -575,6 +624,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 
 collect(daily); // games won before the collection existed
 if (read(PRACTICE_KEY)) { loadPractice(); collect(practice); }
+$('counter-help').hidden = !counter;
+window.addEventListener('online', () => { if (status(daily.save, dailyAnswer.id) !== 'playing') joinTotals(); });
+sendLateReport();
 showLanguage();
 setMode(location.hash === '#practice' ? 'practice' : 'daily');
 loadHindiNames();

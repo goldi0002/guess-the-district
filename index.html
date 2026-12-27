@@ -22,13 +22,13 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="District">
-  <link rel="stylesheet" href="css/style.css?v=618b262e">
+  <link rel="stylesheet" href="css/style.css?v=ee626ee6">
   <link rel="stylesheet" href="css/scenery.css?v=49ff832e">
   <link rel="stylesheet" href="css/reveal.css?v=2c73a754">
   <link rel="stylesheet" href="css/collection.css?v=68d8b4da">
   <!-- npm run stamp adds ?v= codes, so an update never mixes old and new files. -->
-  <script type="importmap">{"imports":{"./js/collection.js":"./js/collection.js?v=86137c41","./js/data.js":"./js/data.js?v=3804479d","./js/facts.js":"./js/facts.js?v=356814f8","./js/logic.js":"./js/logic.js?v=8c88dcef","./js/names-hi.js":"./js/names-hi.js?v=39d7ab9c","./js/reveal.js":"./js/reveal.js?v=0b0e56a9","./js/scenes.js":"./js/scenes.js?v=e14aa724","./js/text.js":"./js/text.js?v=bb9d954b"}}</script>
-  <script type="module" src="js/app.js?v=40b10a29"></script>
+  <script type="importmap">{"imports":{"./js/collection.js":"./js/collection.js?v=86137c41","./js/counter.js":"./js/counter.js?v=96d277be","./js/data.js":"./js/data.js?v=3804479d","./js/facts.js":"./js/facts.js?v=356814f8","./js/logic.js":"./js/logic.js?v=8c88dcef","./js/names-hi.js":"./js/names-hi.js?v=39d7ab9c","./js/reveal.js":"./js/reveal.js?v=0b0e56a9","./js/scenes.js":"./js/scenes.js?v=e14aa724","./js/text.js":"./js/text.js?v=bb9d954b"}}</script>
+  <script type="module" src="js/app.js?v=4cdb4a13"></script>
 </head>
 <body>
   <main>
@@ -92,6 +92,13 @@
       <p id="live" class="sr-only" role="status"></p>
       <ol id="guesses" aria-label="Your guesses" data-t-label="board.list"></ol>
 
+      <section id="everyone" hidden>
+        <h2 data-t="counter.title">How everyone did</h2>
+        <p id="everyone-summary"></p>
+        <ol class="spread" id="everyone-spread"></ol>
+        <p id="everyone-first"></p>
+      </section>
+
       <section id="about" hidden>
         <h2 data-t="about.where">Where it is</h2>
         <div id="where"></div>
@@ -118,6 +125,7 @@
     <p data-t="help.example">Here the answer is 140 km north-west of East Singhbhum. More yellow blocks mean you are closer.</p>
     <p data-t="help.hard">In hard mode the state stays hidden for three guesses, and you can guess any district in India. Choose it before your first guess.</p>
     <p data-t="help.daily">A new district arrives at midnight India time. Practice games are unlimited and never change your streak.</p>
+    <p id="counter-help" data-t="counter.help" hidden>When you finish the daily game, your guesses are added to everyone's totals. Nothing that identifies you is stored.</p>
     <p><span data-t="help.distance">Distances run between one point in each district: usually its centre, or the main town for the newest districts.</span>
       <span data-t="help.missing">Bichom in Arunachal Pradesh is not in the list yet.</span></p>
     <p id="install-tip" data-t="help.install">To keep the game on your phone, choose "Add to Home Screen" in your browser's menu. It opens like an app and works without internet. On an iPhone, the app keeps its own streak and stats, separate from Safari.</p>
@@ -135,7 +143,7 @@
     <h2 id="stats-title" data-t="stats.title">Your daily stats</h2>
     <dl id="totals"></dl>
     <h3 data-t="stats.spread">Tries needed</h3>
-    <ol id="spread"></ol>
+    <ol class="spread" id="spread"></ol>
     <p data-t="stats.where">Stats are kept only in this browser.</p>
     <form method="dialog"><button class="main" data-t="close">Close</button></form>
   </dialog>

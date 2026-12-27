@@ -1,7 +1,7 @@
 // Lets the game open without internet. The page itself always comes from the network when it can,
 // so updates still arrive at once. The saved copy is one complete version, never a mix of two.
-const VERSION = 'df53c98c'; // both lines are filled in by npm run stamp
-const FILES = ["css/style.css?v=618b262e","css/scenery.css?v=49ff832e","css/reveal.css?v=2c73a754","css/collection.css?v=68d8b4da","js/collection.js?v=86137c41","js/data.js?v=3804479d","js/facts.js?v=356814f8","js/logic.js?v=8c88dcef","js/names-hi.js?v=39d7ab9c","js/reveal.js?v=0b0e56a9","js/scenes.js?v=e14aa724","js/text.js?v=bb9d954b","js/app.js?v=40b10a29","manifest.webmanifest","icon.svg","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png"];
+const VERSION = '1a2f7d52'; // both lines are filled in by npm run stamp
+const FILES = ["css/style.css?v=ee626ee6","css/scenery.css?v=49ff832e","css/reveal.css?v=2c73a754","css/collection.css?v=68d8b4da","js/collection.js?v=86137c41","js/counter.js?v=96d277be","js/data.js?v=3804479d","js/facts.js?v=356814f8","js/logic.js?v=8c88dcef","js/names-hi.js?v=39d7ab9c","js/reveal.js?v=0b0e56a9","js/scenes.js?v=e14aa724","js/text.js?v=bb9d954b","js/app.js?v=4cdb4a13","manifest.webmanifest","icon.svg","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png"];
 const PREFIX = 'guess-the-district-'; // other sites on the same address may have caches too
 const CACHE = PREFIX + VERSION;
 const WAIT = 3000; // on a very slow connection, use the saved page after this many ms
