@@ -1,7 +1,7 @@
 // Paints the roadside scenery behind the stone. It shows a kind of landscape found in the state,
 // not a real place, so it is never a clue. Everything is drawn in code: there are no image files.
 const GROUPS = {
-  mountains: ['Arunachal Pradesh', 'Himachal Pradesh', 'Jammu and Kashmir', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Uttarakhand'],
+  mountains: ['Arunachal Pradesh', 'Himachal Pradesh', 'Jammu and Kashmir', 'Ladakh', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Uttarakhand'],
   coast: ['Andhra Pradesh', 'Gujarat', 'Kerala', 'Maharashtra', 'Odisha', 'Tamil Nadu'],
   desert: ['Rajasthan'],
 };

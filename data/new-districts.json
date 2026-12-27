@@ -1,0 +1,182 @@
+{
+ "about": "Districts missing from the GeoNames district list. Each was on the government directory igod.gov.in on 27 December 2026. The point is the headquarters town in GeoNames, or the Wikidata point where town is null.",
+ "add": [
+  {
+   "wikidata": "Q117313512",
+   "state": "Rajasthan",
+   "name": "Kotputli-Behror",
+   "town": 1265961
+  },
+  {
+   "wikidata": "Q121335556",
+   "state": "Rajasthan",
+   "name": "Balotra",
+   "town": 1277527
+  },
+  {
+   "wikidata": "Q122766908",
+   "state": "Rajasthan",
+   "name": "Deeg",
+   "town": 1272639
+  },
+  {
+   "wikidata": "Q122971167",
+   "state": "Rajasthan",
+   "name": "Phalodi",
+   "town": 1259813
+  },
+  {
+   "wikidata": "Q122971174",
+   "state": "Rajasthan",
+   "name": "Beawar",
+   "town": 1276634
+  },
+  {
+   "wikidata": "Q122971175",
+   "state": "Rajasthan",
+   "name": "Khairthal-Tijara",
+   "town": 10165672
+  },
+  {
+   "wikidata": "Q122971173",
+   "state": "Rajasthan",
+   "name": "Salumbar",
+   "town": 1257588
+  },
+  {
+   "wikidata": "Q122971176",
+   "state": "Rajasthan",
+   "name": "Didwana-Kuchaman",
+   "town": 1272640
+  },
+  {
+   "wikidata": "Q111675213",
+   "state": "Madhya Pradesh",
+   "name": "Maihar",
+   "town": 1264317
+  },
+  {
+   "wikidata": "Q122417864",
+   "state": "Madhya Pradesh",
+   "name": "Mauganj",
+   "town": 1263300
+  },
+  {
+   "wikidata": "Q123286184",
+   "state": "Madhya Pradesh",
+   "name": "Pandhurna",
+   "town": 1260543
+  },
+  {
+   "wikidata": "Q124818540",
+   "state": "Arunachal Pradesh",
+   "name": "Keyi Panyor",
+   "town": 12524299
+  },
+  {
+   "wikidata": "Q110223839",
+   "state": "Nagaland",
+   "name": "Niuland",
+   "town": 12523528
+  },
+  {
+   "wikidata": "Q111529435",
+   "state": "Nagaland",
+   "name": "Shamator",
+   "town": 12685762
+  },
+  {
+   "wikidata": "Q131191793",
+   "state": "Nagaland",
+   "name": "Meluri",
+   "town": 1263150
+  },
+  {
+   "wikidata": "Q131621560",
+   "state": "Gujarat",
+   "name": "Vav-Tharad",
+   "town": 1254638
+  },
+  {
+   "wikidata": "Q137640204",
+   "state": "Haryana",
+   "name": "Hansi",
+   "town": 1270417
+  },
+  {
+   "wikidata": "Q137785857",
+   "state": "Andhra Pradesh",
+   "name": "Markapuram",
+   "town": 1263504
+  },
+  {
+   "wikidata": "Q137785865",
+   "state": "Andhra Pradesh",
+   "name": "Polavaram",
+   "town": 1274021
+  },
+  {
+   "wikidata": "Q140721912",
+   "state": "Delhi",
+   "name": "Old Delhi",
+   "town": null
+  },
+  {
+   "wikidata": "Q140804026",
+   "state": "Delhi",
+   "name": "Central North Delhi",
+   "town": null
+  },
+  {
+   "wikidata": "Q140805546",
+   "state": "Delhi",
+   "name": "Outer North Delhi",
+   "town": null
+  },
+  {
+   "wikidata": "Q147011",
+   "state": "Ladakh",
+   "name": "Zanskar",
+   "town": 1260942
+  },
+  {
+   "wikidata": "Q130265765",
+   "state": "Ladakh",
+   "name": "Nubra",
+   "town": 11184844
+  },
+  {
+   "wikidata": "Q130265766",
+   "state": "Ladakh",
+   "name": "Changthang",
+   "town": 1261099
+  },
+  {
+   "wikidata": "Q141800218",
+   "state": "Ladakh",
+   "name": "Sankoo",
+   "town": 1257362
+  },
+  {
+   "wikidata": "Q130265763",
+   "state": "Ladakh",
+   "name": "Drass",
+   "town": 1272343
+  },
+  {
+   "wikidata": "Q130265764",
+   "state": "Ladakh",
+   "name": "Sham",
+   "town": 1267120
+  }
+ ],
+ "useTown": {
+  "1259346": 1261045,
+  "1264739": 1252668,
+  "1265343": 1264976,
+  "9748001": 1267776
+ },
+ "retire": {
+  "11875526": "Shahdara, Delhi: not on the government list after Delhi's districts were redrawn"
+ }
+}

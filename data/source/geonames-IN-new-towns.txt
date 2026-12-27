@@ -1,0 +1,29 @@
+1254638	Tharād	Tharad	Tharad,Tharād	24.39597	71.62577	P	PPL	IN		09	469	3733		27954		53	Asia/Kolkata	2024-12-31
+1257362	Sānko	Sanko		34.29022	75.9524	P	PPL	IN		41	004	14		0		3002	Asia/Kolkata	2024-01-07
+1257588	Sālūmbar	Salumbar	Salumbar,Sālūmbar	24.13524	74.04442	P	PPL	IN		24	130	692		16557		242	Asia/Kolkata	2024-01-06
+1259813	Phalodi	Phalodi	Phalodi,Pkhalodi,falwdy,farodi,pa luo di,pallodi,paloti,phalodi,phalori,Пхалоди,فالودی,پھلودی,फलोदी,ফালোদি,ਫਲੋੜੀ,ફલોદી,ଫାଲୋଡ଼ି,பாலோடி,ఫలోడి,ಫಲೋದಿ,ファローディ,帕洛迪,팔로디	27.13102	72.36826	P	PPL	IN		24	113	567		49914		228	Asia/Kolkata	2025-08-05
+1260543	Pāndhurnā	Pandhurna	Pandhurna,Pāndhurna,Pāndhurnā	21.59556	78.52628	P	PPL	IN		35	455	3658		45479		470	Asia/Kolkata	2025-05-25
+1260942	Padam	Padam	Padam	33.46659	76.88488	P	PPL	IN		41	004	15		25000		3560	Asia/Kolkata	2024-01-07
+1261099	Nyoma Rap	Nyoma Rap	Nyoma Rap	33.20492	78.65508	P	PPL	IN		41	003	7162		0		4205	Asia/Kolkata	2024-01-07
+1263150	Meluri	Meluri	Melomi,Meluri	25.67511	94.61951	P	PPL	IN		20	266	1803		0		1246	Asia/Kolkata	2024-01-06
+1263300	Mauganj	Mauganj	Mauganj	24.66721	81.87339	P	PPL	IN		35	430	3477		26420		351	Asia/Kolkata	2025-05-25
+1263504	Mārkāpur	Markapur	Markapur,Mārkāpur	15.73534	79.26848	P	PPL	IN		02	549	5115		71092		158	Asia/Kolkata	2024-12-30
+1264317	Maihar	Maihar	Maihar	24.26594	80.76063	P	PPL	IN		35	429	3470		40192		358	Asia/Kolkata	2025-05-25
+1264976	Leh	Leh	IXL,Le,Leh,Leha,Lekh,Len,Léh,Lė,lai zhen,le,leh,leha,lh,lie cheng,lyah,re,Λε,Лех,לה,له,لياه,لہ,لیہ,لیہہ,लेह,লেহ,ਲੇਹ,લેહ,லே,లేహ్,ಲೇಹ್,ലേ,ලේහ්,เลห์,གླེ།,ᱞᱮᱦ,レー,列城,莱镇,萊鎮,레	34.16504	77.58402	P	PPL	IN		41	003			37475		3502	Asia/Kolkata	2020-06-18
+1265961	Kotputli	Kotputli		27.70207	76.19911	P	PPL	IN		24	110	538		49202		361	Asia/Kolkata	2025-08-05
+1267120	Khalatse	Khalatse	Khalatse,Khalsi	34.31284	76.84272	P	PPL	IN		41	003	12		0		2975	Asia/Kolkata	2024-01-07
+1267776	Kargil	Kargil	Kargil,ka er ji er,karagila,kargilanagaram,kargl,karkil,krghyl,Каргил,كرغيل,کارګېل,کارگل,करगिल,कारगिल,कार्गिलनगरम्,ਕਾਰਗਿਲ,કારગિલ,கார்கில்,കാർഗിൽ,卡尔吉尔	34.55765	76.12622	P	PPLA	IN		41	004	13		16338		2686	Asia/Kolkata	2025-05-24
+1270417	Hānsi	Hansi	Hansi,Hānsi,Khansi,Ханси	29.10239	75.96253	P	PPL	IN		10	080	396		86770		225	Asia/Kolkata	2024-12-31
+1272343	Drās	Dras	Dras,Drās	34.43071	75.75392	P	PPL	IN		41	004	6191		0		3090	Asia/Kolkata	2024-01-07
+1272639	Dīg	Dig	Deeg,Dig,Dīg	27.47188	77.32564	P	PPL	IN		24	105	508		44999		180	Asia/Kolkata	2025-08-05
+1272640	Dīdwāna	Didwana	Didwana,Dīdwāna	27.40096	74.57537	P	PPL	IN		24	112	558		53749		348	Asia/Kolkata	2025-08-05
+1274021	Rampachodavaram	Rampachodavaram		17.44088	81.77558	P	PPL	IN		02	745	4895		25074		182	Asia/Kolkata	2024-01-06
+1276634	Beāwar	Beawar	Beavar,Beawar,Beāwar,Беавар	26.10119	74.32028	P	PPL	IN		24	119	609		151152		453	Asia/Kolkata	2026-09-14
+1277527	Balotra	Balotra	Balotra,Bālotra	25.83242	72.24	P	PPL	IN		24	115	579		74496		115	Asia/Kolkata	2025-08-05
+10165672	Khairtal	Khairtal		27.80426	76.63861	P	PPL	IN		24	104	497		38298		304	Asia/Kolkata	2025-08-05
+11184844	Diskit	Diskit		34.54686	77.55627	P	PPL	IN		41	003	7231		0		3153	Asia/Kolkata	2024-01-07
+12523528	Niuland	Niuland		25.90758	93.98774	P	PPL	IN		20	265	1792		0		434	Asia/Kolkata	2024-01-06
+12524299	Yachuli	Yachuli		27.509	93.781	P	PPL	IN		30	255	1697		0		1463	Asia/Kolkata	2024-03-05
+12685762	Shamator	Shamator		26.10219	94.85682	A	ADM3	IN		20	267	1825		13564		1827	Asia/Kolkata	2023-12-17
+1252668	Ziro	Ziro	ZER,Zero,Ziro,jiro,ஜிரோ	27.59497	93.83854	P	PPL	IN		30	255	6107		13893		1579	Asia/Kolkata	2025-02-25
+1261045	Ongole	Ongole	Ongole,anagole,ao en ge lai,awngl,awngwl,ong-gol,ongol,ongola,ongole,ongolu,ongore,onkol,Онголе,اونگل,اونگول,ओंगोल,ओङ्गोल,ओङ्गोल्,অনগোলে,ওঙ্গোল,ઓંગોલે,ଓଙ୍ଗୋଲେ,ஓங்கோல்,ఒంగోలు,ಒಂಗೊಲೆ,ഓങ്‌ഗോൾ,オンゴーレ,奥恩戈莱,奧恩戈萊,옹골	15.50357	80.04454	P	PPL	IN		02	549	5139		208344		28	Asia/Kolkata	2024-12-30

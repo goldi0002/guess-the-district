@@ -10,9 +10,26 @@ test('the saved daily order is the one in use and covers every district once', (
   assert.notDeepEqual(ORDER, DISTRICTS.map((d) => d.id));
 });
 
-test('every coordinate matches the GeoNames source exactly', () => {
-  const src = new Map(readFileSync(new URL('../data/source/geonames-IN-ADM2.txt', import.meta.url), 'utf8').trim().split(/\r?\n/).map((l) => l.split('\t')).map((r) => [Number(r[0]), r]));
-  for (const d of DISTRICTS) assert.deepEqual([d.lat, d.lon], [Number(src.get(d.id)[4]), Number(src.get(d.id)[5])], d.name);
+test('every coordinate comes straight from a source file', () => {
+  const read = (p) => readFileSync(new URL(`../data/${p}`, import.meta.url), 'utf8');
+  const rows = (p) => new Map(read(p).trim().split(/\r?\n/).map((l) => l.split('\t')).map((r) => [Number(r[0]), [Number(r[4]), Number(r[5])]]));
+  const districts = rows('source/geonames-IN-ADM2.txt'), towns = rows('source/geonames-IN-new-towns.txt');
+  const wikidata = new Map(JSON.parse(read('source/wikidata-districts.json')).map((w) => [w.q, w.points[0]]));
+  const { add, useTown } = JSON.parse(read('new-districts.json'));
+  const added = new Map(add.map((a) => [a.wikidata, a]));
+  for (const d of DISTRICTS) {
+    const a = added.get(d.id);
+    const want = a ? (a.town ? towns.get(a.town) : wikidata.get(d.id)) : towns.get(useTown[d.id]) || districts.get(d.id);
+    assert.deepEqual([d.lat, d.lon], want, d.name);
+  }
+});
+
+test('new districts are in and retired ones are out', () => {
+  const count = (state) => DISTRICTS.filter((d) => d.state === state).length;
+  // Totals from igod.gov.in, 27 December 2026. Arunachal Pradesh is one short, without Bichom.
+  assert.deepEqual(['Rajasthan', 'Madhya Pradesh', 'Nagaland', 'Gujarat', 'Haryana', 'Andhra Pradesh', 'Delhi', 'Ladakh', 'Arunachal Pradesh'].map(count),
+    [41, 55, 17, 34, 23, 28, 13, 8, 26]);
+  assert.ok(!DISTRICTS.some((d) => d.name === 'Shahdara'));
 });
 
 test('each state has at least 7 districts with different names', () => {

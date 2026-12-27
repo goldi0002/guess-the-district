@@ -22,7 +22,9 @@ You need [Node.js](https://nodejs.org/) 22 or newer. There is nothing to install
 - `data/`: source data, spelling corrections, extra search names and the daily order
 - `scripts/build-data.mjs`: rebuilds `js/data.js` and `DATA_REPORT.md` with `npm run build-data`
 
-Do not edit or delete `data/daily-order.json` after launch. It fixes which district appears on which day.
+Do not edit or delete `data/daily-order.json`. It fixes which district appears on which day. To add or
+retire a district, change `data/new-districts.json` and run `npm run build-data`. It leaves the next 30 days
+as they are and places new districts after that.
 
 ## Before you upload a change
 
@@ -33,5 +35,6 @@ never mix old and new files. A test fails if you forget.
 
 District names and coordinates come from [GeoNames](https://www.geonames.org/), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data was filtered and some names were
-edited. [Wikidata](https://www.wikidata.org/) (CC0) was used to check spellings. See
+edited. [Wikidata](https://www.wikidata.org/) (CC0) was used to check spellings and for
+three Delhi locations. See
 [DATA_REPORT.md](DATA_REPORT.md) for the date, checks, changes and limits.

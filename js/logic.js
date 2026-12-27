@@ -195,3 +195,15 @@ export function nearest(districts, to, count = 3) {
   return districts.filter((d) => d.id !== to.id).map((d) => ({ district: d, km: distanceKm(d, to) }))
     .sort((a, b) => a.km - b.km).slice(0, count);
 }
+
+/**
+ * The daily order after districts are added or retired. The first `keep` days stay exactly as they
+ * are, and new districts go to random places after them, so nobody's current game changes.
+ */
+export function updateOrder(order, ids, keep, random = Math.random) {
+  const wanted = new Set(ids);
+  if (order.slice(0, keep).some((id) => !wanted.has(id))) throw new Error('A retired district is among the days to keep');
+  const next = order.filter((id) => wanted.has(id));
+  for (const id of ids) if (!order.includes(id)) next.splice(keep + Math.floor(random() * (next.length - keep + 1)), 0, id);
+  return next;
+}
