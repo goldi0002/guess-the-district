@@ -65,7 +65,7 @@ test('the whole game opens offline after one visit', async () => {
   await w.run('install');
   net = offline;
   assert.equal(await (await w.get('./?x=1', 'navigate')).text(), html);
-  for (const f of html.matchAll(/(?:css|js)\/\w+\.\w+\?v=\w{8}/g)) assert.ok((await w.get(f[0])).ok, f[0]);
+  for (const f of html.matchAll(/(?:css|js)\/[\w-]+\.\w+\?v=\w{8}/g)) assert.ok((await w.get(f[0])).ok, f[0]);
 });
 
 test('online, the newest page is used; a slow or broken server falls back to the saved one', async () => {

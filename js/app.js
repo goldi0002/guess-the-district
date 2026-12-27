@@ -1,18 +1,20 @@
 import { DISTRICTS, ORDER } from './data.js';
-import { terrainFor, timeOfDay, paintScene } from './scenes.js';
+import { TEXT, makeT, pickLanguage } from './text.js';
+import { TEXT as REVEAL_TEXT, drawReveal } from './reveal.js';
+import { TEXT as COLLECTION_TEXT, COLLECTION_KEY, addFound, cleanFound, drawCollection } from './collection.js';
+import { terrainFor, timeOfDay, sceneLayers, paintLayer } from './scenes.js';
 import {
   MAX_GUESSES, DIRECTIONS, distanceKm, directionIndex, dayNumber, dailyId, msToNextDay, closeness,
   HARD_GUESSES, search, exactMatch, stateShown, restore, newSave, addGuess, status, currentStreak, shareText, summary,
-  practicePick, nearest,
+  practicePick, nearest, NO_HINDI,
 } from './logic.js';
 
-const DAILY_KEY = 'guess-the-district', PRACTICE_KEY = 'guess-the-district-practice';
+const DAILY_KEY = 'guess-the-district', PRACTICE_KEY = 'guess-the-district-practice', LANGUAGE_KEY = 'guess-the-district-lang';
 const $ = (id) => document.getElementById(id);
 const input = $('guess'), options = $('options');
 const byId = new Map(DISTRICTS.map((d) => [d.id, d]));
 const day = dayNumber(Date.now());
 const dailyAnswer = byId.get(dailyId(ORDER, day));
-const listFor = (state) => DISTRICTS.filter((d) => d.state === state);
 const MAX_OPTIONS = 60;
 /** Loads a saved game. In hard mode any district can have been guessed. */
 const restoreGame = (saved, forDay, answer) => (
@@ -31,14 +33,48 @@ function el(tag, className = '', text = '') {
   return node;
 }
 
+// Language. Saved games hold ids and English state names, so they work the same in both languages.
+const TEXT_TABLES = [TEXT, REVEAL_TEXT, COLLECTION_TEXT]; // screens in other files keep their own words
+let lang = pickLanguage(read(LANGUAGE_KEY), navigator.languages);
+let t = makeT(lang, ...TEXT_TABLES);
+let hindi = NO_HINDI; // Hindi names, loaded only when needed. Until then, or if that fails, names stay in English.
+let sorted = DISTRICTS; // in alphabetical order for the language on show
+const nameOf = (d) => (lang === 'hi' && hindi.NAMES_HI[d.id]) || d.name;
+const stateOf = (state) => (lang === 'hi' && hindi.STATES_HI[state]) || state;
+const byText = (a, b) => a.localeCompare(b, lang);
+const listFor = (state) => sorted.filter((d) => d.state === state);
+
 // Each game is { answer, save }. Practice also keeps the state the player picked.
 const loadDaily = () => restoreGame(read(DAILY_KEY), day, dailyAnswer);
 const daily = { answer: dailyAnswer, save: loadDaily() };
 const practice = { filter: '', answer: null, save: null };
+/** Another tab may have played on. Its game is taken over, or this tab would later overwrite it. */
+function syncDaily() {
+  const stored = loadDaily(), newer = stored.guesses.length > daily.save.guesses.length;
+  if (newer) daily.save = stored;
+  return newer;
+}
+
+// Every district solved, in either game. Read afresh each time, as another tab may have added some.
+// The copy here keeps it right until the page closes, even if the browser blocks storage.
+let foundHere = [];
+const loadFound = () => {
+  const stored = cleanFound(read(COLLECTION_KEY), byId.keys());
+  return cleanFound([...stored, ...foundHere], byId.keys());
+};
+function collect({ answer, save }) {
+  if (!save || status(save, answer.id) !== 'won') return;
+  foundHere = addFound(loadFound(), answer.id);
+  write(COLLECTION_KEY, foundHere);
+}
 
 function newRound() {
-  const hard = practice.save?.hard === true;
-  practice.answer = practicePick(DISTRICTS, { state: hard ? '' : practice.filter, avoid: [dailyAnswer.id, practice.answer?.id] });
+  const hard = practice.save?.hard === true, state = hard ? '' : practice.filter;
+  const avoid = [dailyAnswer.id, practice.answer?.id];
+  // Districts not found yet come first, but only once today's game is over. Practice never offers today's
+  // answer, so before that, a repeat would show that it is the one still missing in the state.
+  const over = status(daily.save, dailyAnswer.id) !== 'playing';
+  practice.answer = (over && practicePick(DISTRICTS, { state, avoid: [...avoid, ...loadFound()] })) || practicePick(DISTRICTS, { state, avoid });
   practice.save = { ...newSave(0), hard };
   savePractice();
 }
@@ -57,12 +93,13 @@ const phoneShare = matchMedia('(pointer: coarse)').matches && typeof navigator.s
 
 let game = daily, shown = [], active = -1;
 const knowsState = () => stateShown(game.save, game.answer.id);
-const pool = () => (knowsState() ? listFor(game.answer.state) : DISTRICTS);
+const pool = () => (knowsState() ? listFor(game.answer.state) : sorted);
 
-const kmText = (km) => (km < 1 ? 'under 1 km' : `${Math.round(km).toLocaleString('en-IN')} km`);
-const clue = (from, answer) => {
+const kmText = (km) => (km < 1 ? t('km.under-1') : t('km', { km: Math.round(km).toLocaleString('en-IN') }));
+const dirText = (dir) => t(`dir.${DIRECTIONS[dir].name}`);
+const clue = (from, answer, hard = false) => {
   const km = distanceKm(from, answer);
-  return { km: kmText(km), dir: directionIndex(from, answer), near: closeness(km, game.save.hard) };
+  return { km: kmText(km), dir: directionIndex(from, answer), near: closeness(km, hard) };
 };
 
 function arrow(dir) {
@@ -71,30 +108,31 @@ function arrow(dir) {
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('class', 'arrow');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', DIRECTIONS[dir].name);
+  svg.setAttribute('aria-label', dirText(dir));
   path.setAttribute('d', 'M12 21V4M5 11l7-7 7 7');
   path.setAttribute('transform', `rotate(${dir * 45} 12 12)`);
   svg.append(path);
   return svg;
 }
 
+const nameAndState = (d) => `${nameOf(d)}, ${stateOf(d.state)}`;
 function nameTag(district, withState) {
-  const node = el('span', 'name', district.name);
-  if (withState) node.append(' ', el('small', '', district.state));
+  const node = el('span', 'name', nameOf(district));
+  if (withState) node.append(' ', el('small', '', stateOf(district.state)));
   return node;
 }
-function board(node, district, answer) {
+function board(node, district, answer, { hard = false, withState = false } = {}) {
   node.className = 'board';
   if (district === answer) {
     node.classList.add('correct');
-    node.replaceChildren(el('span', 'name', district.name), el('span', 'km', 'Correct'));
+    node.replaceChildren(nameTag(district), el('span', 'km', t('board.correct')));
     return node;
   }
-  const c = clue(district, answer);
+  const c = clue(district, answer, hard);
   const blocks = el('span', 'blocks');
   blocks.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < 5; i++) blocks.append(el('span', i < c.near ? 'full' : ''));
-  node.replaceChildren(nameTag(district, !knowsState() || district.state !== answer.state), blocks, el('span', 'km', c.km), arrow(c.dir));
+  node.replaceChildren(nameTag(district, withState), blocks, el('span', 'km', c.km), arrow(c.dir));
   return node;
 }
 
@@ -108,28 +146,29 @@ function render({ fresh = false } = {}) {
 
   $('mode-daily').setAttribute('aria-pressed', String(isDaily));
   $('mode-practice').setAttribute('aria-pressed', String(!isDaily));
-  $('streak').textContent = streak ? `Streak: ${streak} ${streak === 1 ? 'day' : 'days'}` : '';
+  $('streak').textContent = streak ? t('streak', { n: streak }) : '';
   $('picker').hidden = isDaily || save.hard;
-  $('state').textContent = knowsState() ? answer.state : 'Which state?';
+  $('state').textContent = knowsState() ? stateOf(answer.state) : t('stone.which-state');
   $('hard-row').hidden = guesses.length > 0;
   $('hard').checked = save.hard;
-  input.placeholder = knowsState() ? 'Type a district' : 'Any district in India';
+  input.placeholder = t(knowsState() ? 'guess.in-state' : 'guess.anywhere');
   updateScene();
 
   const main = $('stone-main');
   main.className = 'stone-main';
   if (over) {
-    main.textContent = answer.name;
-    main.classList.add(answer.name.length > 16 ? 'long' : 'name');
-    $('stone-note').textContent = state === 'won' ? `Found in ${guesses.length} of ${MAX_GUESSES}` : 'This was the answer';
+    main.textContent = nameOf(answer);
+    const width = nameOf(answer).replace(/\p{Mn}/gu, '').length; // Hindi signs above and below add no width
+    main.classList.add(width > 16 ? 'long' : 'name');
+    $('stone-note').textContent = state === 'won' ? t('stone.won', { n: guesses.length, max: MAX_GUESSES }) : t('stone.lost');
   } else {
     main.textContent = '?';
-    $('stone-note').textContent = guesses.length ? `${left} ${left === 1 ? 'try' : 'tries'} left` : 'Find it in six tries';
+    $('stone-note').textContent = guesses.length ? t('stone.left', { n: left }) : t('stone.start');
   }
   $('road').replaceChildren(...Array.from({ length: MAX_GUESSES }, (_, i) => (
     el('span', i >= guesses.length ? '' : guesses[i] === answer ? 'won' : 'used'))));
 
-  const boards = guesses.map((d) => board(el('li'), d, answer));
+  const boards = guesses.map((d) => board(el('li'), d, answer, { hard: save.hard, withState: !knowsState() || d.state !== answer.state }));
   if (fresh) boards.at(-1).classList.add('new');
   $('guesses').replaceChildren(...boards.reverse());
 
@@ -143,18 +182,46 @@ function render({ fresh = false } = {}) {
   if (over) {
     $('nearby').replaceChildren(...nearest(DISTRICTS, answer).map(({ district: d, km }) => {
       const li = el('li');
-      li.append(el('span', '', d.state === answer.state ? d.name : `${d.name}, ${d.state}`), el('span', '', kmText(km)));
+      li.append(el('span', '', d.state === answer.state ? nameOf(d) : nameAndState(d)), el('span', '', kmText(km)));
       return li;
     }));
-    $('wiki').textContent = `Look up ${answer.name} on Wikipedia`;
-    $('wiki').href = `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(`${answer.name} district ${answer.state}`)}`;
+    const name = nameOf(answer);
+    const [site, word] = name === answer.name ? ['en', 'district'] : ['hi', 'ज़िला']; // Hindi Wikipedia needs the Hindi name
+    $('wiki').textContent = t('about.wiki', { name });
+    $('wiki').href = `https://${site}.wikipedia.org/w/index.php?search=${encodeURIComponent(`${name} ${word} ${stateOf(answer.state)}`)}`;
     if (isDaily) tick();
+    showPlace(answer, guesses);
   }
+  $('collected').textContent = state === 'won' ? collectedText(answer.state) : '';
+}
+
+function collectedText(state) {
+  const all = DISTRICTS.filter((d) => d.state === state), found = new Set(loadFound());
+  return t('result.collected', { state: stateOf(state), n: all.filter((d) => found.has(d.id)).length, total: all.length });
+}
+
+// Where the district is, and a few facts. Drawn once per game, so the picture doesn't start again.
+let placeKey = '', facts = null;
+function showPlace(answer, guesses) {
+  const key = [answer.id, ...guesses.map((d) => d.id), lang, hindi === NO_HINDI].join();
+  if (key !== placeKey) $('where').replaceChildren(drawReveal(answer, DISTRICTS, guesses, { t, nameOf }));
+  placeKey = key;
+  showFacts(answer);
+}
+async function showFacts(answer) {
+  $('facts').replaceChildren();
+  try { facts ??= (await import('./facts.js')).FACTS; } catch { return; } // the game works without them
+  if (game.answer !== answer) return; // a new round started while they loaded
+  const { hq, pop, popYear } = facts[answer.id] || {};
+  const rows = [];
+  if (hq) rows.push([t('fact.hq'), (lang === 'hi' && hq.hi) || hq.en]);
+  if (pop) rows.push([t('fact.pop', { year: popYear }), pop.toLocaleString('en-IN')]);
+  $('facts').replaceChildren(...rows.flatMap(([label, value]) => [el('dt', '', label), el('dd', '', value)]));
 }
 
 // Scenery. It is repainted only when the landscape, the light or the size changes.
 const darkMode = matchMedia('(prefers-color-scheme: dark)');
-const view = document.querySelector('.view');
+const view = document.querySelector('.view'), scenery = $('scenery');
 let painted = '', paintTimer = 0;
 function updateScene() {
   const terrain = knowsState() ? terrainFor(game.answer.state) : 'plains'; // the scenery would give a hidden state away
@@ -165,17 +232,40 @@ function updateScene() {
   if (key === painted || !width) return;
   painted = key;
   clearTimeout(paintTimer);
-  paintTimer = setTimeout(() => { // let the page show first, so typing is never held up
-    const canvas = $('scenery'), scale = Math.min(2, devicePixelRatio || 1);
-    canvas.width = width * scale;
-    canvas.height = height * scale;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.scale(scale, scale);
-    paintScene(ctx, { width, height, roadY, stoneWidth: $('stone').offsetWidth, terrain, time });
-    canvas.classList.add('ready');
-  }, 60);
+  // Let the page show first, so typing is never held up.
+  paintTimer = setTimeout(() => paintLayers(key, { width, height, roadY, stoneWidth: $('stone').offsetWidth, terrain, time }), 60);
 }
+/** Paints every layer out of sight, a few milliseconds at a time, then swaps them in together. */
+async function paintLayers(key, scene) {
+  const { width, height } = scene, scale = Math.min(2, devicePixelRatio || 1), canvases = [];
+  let rest = performance.now() + 8;
+  for (const layer of sceneLayers(scene)) {
+    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    canvas.className = layer.name;
+    canvas.width = Math.round(width * layer.copies * scale * layer.detail);
+    canvas.height = Math.round(layer.height * scale * layer.detail);
+    Object.assign(canvas.style, { top: `${(layer.top / height) * 100}%`, width: `${layer.copies * 100}%`, height: `${(layer.height / height) * 100}%` });
+    ctx.scale(scale * layer.detail, scale * layer.detail);
+    ctx.translate(0, -layer.top);
+    const steps = paintLayer(ctx, layer.name, { ...scene, copies: layer.copies });
+    while (!steps.next().done) {
+      if (performance.now() < rest) continue;
+      await new Promise((done) => { setTimeout(done); });
+      if (key !== painted) return; // the scene changed meanwhile, and a new painting has started
+      rest = performance.now() + 8;
+    }
+    canvases.push(canvas);
+  }
+  scenery.style.setProperty('--drift-time', `${Math.round(width / 1.5)}s`); // the same slow speed on every screen
+  scenery.replaceChildren(...canvases);
+  scenery.classList.add('ready');
+}
+// Nothing moves while nobody can see it, which saves battery.
+let onScreen = true;
+const restScene = () => scenery.classList.toggle('paused', document.hidden || !onScreen);
+new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; restScene(); }).observe(view);
+document.addEventListener('visibilitychange', restScene);
 
 function setMode(mode) {
   game = mode === 'practice' ? practice : daily;
@@ -184,10 +274,13 @@ function setMode(mode) {
   history.replaceState(null, '', mode === 'practice' ? '#practice' : location.pathname + location.search);
   startRound();
 }
-function startRound() {
-  input.value = '';
+function clearMessages() {
   for (const id of ['message', 'share-status', 'live']) $(id).textContent = '';
   $('share-text').hidden = true;
+}
+function startRound() {
+  input.value = '';
+  clearMessages();
   $('stone').classList.remove('arrived');
   closeOptions();
   render();
@@ -218,12 +311,12 @@ function closeOptions() {
 }
 function openOptions() {
   const open = pool().filter((d) => !game.save.guesses.includes(d.id));
-  shown = !knowsState() && !input.value.trim() ? [] : search(open, input.value).slice(0, MAX_OPTIONS);
+  shown = !knowsState() && !input.value.trim() ? [] : search(open, input.value, hindi).slice(0, MAX_OPTIONS);
   active = -1;
   input.removeAttribute('aria-activedescendant');
   options.replaceChildren(...shown.map((d, i) => {
-    const li = el('li', '', d.name);
-    if (!knowsState()) li.append(' ', el('small', '', d.state));
+    const li = el('li', '', nameOf(d));
+    if (!knowsState()) li.append(' ', el('small', '', stateOf(d.state)));
     li.id = `option-${i}`;
     li.setAttribute('role', 'option');
     li.setAttribute('aria-selected', 'false');
@@ -242,7 +335,7 @@ function highlight(i) {
   input.setAttribute('aria-activedescendant', li.id);
 }
 function choose(d) {
-  input.value = knowsState() ? d.name : `${d.name}, ${d.state}`;
+  input.value = knowsState() ? nameOf(d) : nameAndState(d);
   $('message').textContent = '';
   closeOptions();
 }
@@ -279,34 +372,34 @@ options.addEventListener('click', (e) => {
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
   if (dayNumber(Date.now()) !== day) return location.reload();
-  if (game === daily) {
-    const stored = loadDaily(); // another tab may have played
-    if (stored.guesses.length > daily.save.guesses.length) daily.save = stored;
-  }
+  if (game === daily) syncDaily();
   const { answer } = game;
   if (status(game.save, answer.id) !== 'playing') return render();
-  const d = exactMatch(pool(), input.value);
+  const d = exactMatch(pool(), input.value, hindi);
   let problem = '';
-  if (!input.value.trim()) problem = 'Type a district name first.';
-  else if (!d) problem = `Pick a district${knowsState() ? ` in ${answer.state}` : ''} from the list.`;
-  else if (game.save.guesses.includes(d.id)) problem = `You already tried ${d.name}.`;
+  if (!input.value.trim()) problem = t('problem.empty');
+  else if (!d) problem = knowsState() ? t('problem.unknown-in-state', { state: stateOf(answer.state) }) : t('problem.unknown');
+  else if (game.save.guesses.includes(d.id)) problem = t('problem.repeat', { name: nameOf(d) });
   $('message').textContent = problem;
   if (problem) return render();
 
   game.save = addGuess(game.save, d.id, answer.id);
   const stored = game === daily ? write(DAILY_KEY, daily.save) : savePractice();
-  if (!stored) $('message').textContent = 'Your browser is blocking storage, so a refresh will reset this game.';
+  collect(game);
+  if (!stored) for (const id of ['message', 'share-status']) $(id).textContent = t('problem.storage'); // only one is on show
   input.value = '';
   closeOptions();
-  input.blur();
+  if (matchMedia('(pointer: coarse)').matches) input.blur(); // puts the phone's keyboard away
   render({ fresh: true });
   scrollTo({ top: 0 });
   const state = status(game.save, answer.id);
   if (state === 'playing') {
     const c = clue(d, answer);
-    $('live').textContent = `${d.name}: the answer is ${c.km} ${DIRECTIONS[c.dir].name}. ${$('stone-note').textContent}.${game.save.hard && game.save.guesses.length === HARD_GUESSES ? ` The state is ${answer.state}.` : ''}`;
+    const spoken = [t('live.clue', { name: nameOf(d), km: c.km, dir: dirText(c.dir), left: $('stone-note').textContent })];
+    if (game.save.hard && game.save.guesses.length === HARD_GUESSES) spoken.push(t('live.state', { state: stateOf(answer.state) }));
+    $('live').textContent = spoken.join(' ');
   } else {
-    $('live').textContent = `${state === 'won' ? 'Correct' : 'Out of tries'}. The answer is ${answer.name}.`;
+    $('live').textContent = t(`live.${state}`, { name: nameOf(answer) });
     $(game === daily ? 'share' : 'next-round').focus({ preventScroll: true });
     if (state === 'won') celebrate();
   }
@@ -315,7 +408,7 @@ $('form').addEventListener('submit', (e) => {
 function resultText() {
   const local = !/^https?:$/.test(location.protocol) || ['localhost', '127.0.0.1'].includes(location.hostname);
   return shareText({
-    day, state: dailyAnswer.state, answer: dailyAnswer, guesses: daily.save.guesses.map((id) => byId.get(id)),
+    t, day, state: stateOf(dailyAnswer.state), answer: dailyAnswer, guesses: daily.save.guesses.map((id) => byId.get(id)),
     streak: currentStreak(daily.save, day), hard: daily.save.hard, url: local ? '' : location.origin + location.pathname,
   });
 }
@@ -323,14 +416,14 @@ async function copyResult() {
   const text = resultText();
   try {
     await navigator.clipboard.writeText(text);
-    $('share-status').textContent = 'Copied. Paste it anywhere.';
+    $('share-status').textContent = t('result.copied');
   } catch {
     const box = $('share-text');
     box.hidden = false;
     box.value = text;
     box.focus();
     box.select();
-    $('share-status').textContent = 'Your browser blocked copying. Copy the text below.';
+    $('share-status').textContent = t('result.copy-blocked');
   }
 }
 $('copy').addEventListener('click', copyResult);
@@ -345,13 +438,19 @@ $('share').addEventListener('click', async () => {
 });
 
 // Practice
-for (const state of [...new Set(DISTRICTS.map((d) => d.state))]) $('practice-state').append(new Option(state, state));
+function fillStates() {
+  const menu = $('practice-state');
+  const states = [...new Set(DISTRICTS.map((d) => d.state))].sort((a, b) => byText(stateOf(a), stateOf(b)));
+  menu.replaceChildren(menu.options[0], ...states.map((state) => new Option(stateOf(state), state)));
+  menu.value = practice.filter;
+}
 $('practice-state').addEventListener('change', (e) => {
   practice.filter = e.target.value;
   newRound();
   startRound();
 });
 $('hard').addEventListener('change', (e) => {
+  if (game === daily) syncDaily();
   if (game.save.guesses.length) return render();
   game.save = { ...game.save, hard: e.target.checked };
   if (game === daily) write(DAILY_KEY, daily.save);
@@ -363,14 +462,14 @@ $('mode-daily').addEventListener('click', () => setMode('daily'));
 $('mode-practice').addEventListener('click', () => setMode('practice'));
 
 // Help and stats
-const singhbhum = DISTRICTS.find((d) => d.state === 'Jharkhand' && d.name === 'East Singhbhum');
-game = { answer: DISTRICTS.find((d) => d.state === 'Jharkhand' && d.name === 'Ranchi'), save: newSave(0) }; // always the normal scale
-board($('example'), singhbhum, game.answer);
+const inJharkhand = (name) => DISTRICTS.find((d) => d.state === 'Jharkhand' && d.name === name);
+const example = { guess: inJharkhand('East Singhbhum'), answer: inJharkhand('Ranchi') };
 function showStats() {
+  if (syncDaily()) render();
   const { stats } = daily.save, s = summary(stats);
-  $('totals').replaceChildren(...[['Played', s.played], ['Won', `${s.percent}%`], ['Streak', currentStreak(daily.save, day)], ['Best streak', stats.best]]
-    .map(([label, value]) => { const div = el('div'); div.append(el('dt', '', label), el('dd', '', value)); return div; }));
-  const rows = [...stats.wins.map((n, i) => [`${i + 1} ${i ? 'tries' : 'try'}`, n]), ['Missed', stats.losses]];
+  $('totals').replaceChildren(...[['played', s.played], ['won', `${s.percent}%`], ['streak', currentStreak(daily.save, day)], ['best', stats.best]]
+    .map(([key, value]) => { const div = el('div'); div.append(el('dt', '', t(`stats.${key}`)), el('dd', '', value)); return div; }));
+  const rows = [...stats.wins.map((n, i) => [t('stats.tries', { n: i + 1 }), n]), [t('stats.missed'), stats.losses]];
   const most = Math.max(1, ...rows.map((r) => r[1]));
   $('spread').replaceChildren(...rows.map(([label, n]) => {
     const li = el('li'), track = el('span'), bar = el('div', 'bar', n);
@@ -381,14 +480,67 @@ function showStats() {
   }));
   $('stats').showModal();
 }
+$('open-found').addEventListener('click', () => {
+  $('found-list').replaceChildren(drawCollection(sorted, loadFound(), { t, nameOf, stateOf, onPractise: practise }));
+  $('found').showModal();
+  $('found').scrollTop = 0; // as in Help
+});
+/** Starts a practice game in one state, from the collection. */
+function practise(state) {
+  $('found').close();
+  practice.filter = state;
+  practice.save = newSave(0); // the state is chosen, so hard mode is off
+  newRound();
+  setMode('practice');
+  $('mode-practice').focus({ preventScroll: true }); // not back on the Found button
+  scrollTo({ top: 0 });
+}
 $('open-stats').addEventListener('click', showStats);
-$('open-help').addEventListener('click', () => $('help').showModal());
+$('open-help').addEventListener('click', () => {
+  $('help').showModal();
+  $('help').scrollTop = 0; // the browser scrolls down to the first button
+});
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.addEventListener('click', (e) => { // a click on the dark area outside closes it
     const r = dialog.getBoundingClientRect();
     if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
   });
 }
+
+// Switching language
+/** Fills in the text that never changes during a game: every element with data-t, or data-t-label for its aria-label. */
+function showFixedText() {
+  const { guess, answer } = example, c = clue(guess, answer);
+  const vars = { name: nameOf(guess), km: c.km, dir: dirText(c.dir), state: stateOf('Arunachal Pradesh') }; // for the help text
+  for (const node of document.querySelectorAll('[data-t]')) node.textContent = t(node.dataset.t, vars);
+  for (const node of document.querySelectorAll('[data-t-label]')) node.setAttribute('aria-label', t(node.dataset.tLabel));
+  board($('example'), guess, answer);
+}
+/** Puts the page into the current language. The game and anything typed stay as they are. */
+function showLanguage() {
+  t = makeT(lang, ...TEXT_TABLES);
+  sorted = lang === 'hi' ? [...DISTRICTS].sort((a, b) => byText(nameOf(a), nameOf(b))) : DISTRICTS;
+  document.documentElement.lang = lang;
+  $('language').lang = lang === 'hi' ? 'en' : 'hi'; // the button is written in the other language
+  showFixedText();
+  fillStates();
+}
+async function loadHindiNames() {
+  if (lang !== 'hi' || hindi !== NO_HINDI) return;
+  try { hindi = await import('./names-hi.js'); } catch { return; } // the game works without it
+  showLanguage();
+  render();
+  if (!options.hidden) openOptions(); // the player was already typing
+}
+$('language').addEventListener('click', () => {
+  lang = lang === 'hi' ? 'en' : 'hi';
+  write(LANGUAGE_KEY, lang);
+  showLanguage();
+  clearMessages(); // they were in the old language
+  closeOptions();
+  render();
+  loadHindiNames();
+});
 
 // Home-screen app. Only some browsers offer a button; the Help text covers the rest.
 let installPrompt = null;
@@ -406,10 +558,11 @@ if (!editing) navigator.serviceWorker?.register('sw.js').catch(() => {}); // the
 
 function tick() {
   const mins = Math.ceil(msToNextDay(Date.now()) / 60000);
-  $('next').textContent = `Next district in ${Math.floor(mins / 60)} h ${mins % 60} min`;
+  $('next').textContent = t('result.countdown', { h: Math.floor(mins / 60), m: mins % 60 });
 }
 function checkDay() {
   if (dayNumber(Date.now()) !== day) return location.reload();
+  if (syncDaily()) render();
   updateScene();
   if (game === daily && status(daily.save, dailyAnswer.id) !== 'playing') tick();
 }
@@ -420,4 +573,8 @@ new ResizeObserver(updateScene).observe(view);
 window.addEventListener('resize', updateScene);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDay(); });
 
+collect(daily); // games won before the collection existed
+if (read(PRACTICE_KEY)) { loadPractice(); collect(practice); }
+showLanguage();
 setMode(location.hash === '#practice' ? 'practice' : 'daily');
+loadHindiNames();

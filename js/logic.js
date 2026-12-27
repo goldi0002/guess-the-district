@@ -1,4 +1,6 @@
 // Game rules with no page code, so they can be tested on their own.
+import { TEXT, makeT } from './text.js';
+
 export const MAX_GUESSES = 6;
 /** In hard mode the state stays hidden until this many wrong guesses. */
 export const HARD_GUESSES = 3;
@@ -45,7 +47,18 @@ export function dailyId(order, day) {
   return order[(((day - 1) % n) + n) % n];
 }
 
-export const normalise = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+// In Hindi the same sound can be typed in several ways, so these count as equal: letters with and
+// without the dot below (\u093c), and a half nasal or chandrabindu instead of anusvara (चम्पा, चँपा, चंपा).
+const HALF_NASAL = /ङ्(?=[क-घ])|ञ्(?=[च-झ])|ण्(?=[ट-ढ])|न्(?=[त-ध])|म्(?=[प-भ])|ँ/g;
+
+/** Text with only what matters for comparing names: plain a to z and Hindi letters. */
+export const normalise = (s) => s.normalize('NFD').replace(/[\u0300-\u036f\u093c]/g, '').toLowerCase()
+  .replace(/[^a-z\u0900-\u0963\u0971-\u097f]/g, '').replace(HALF_NASAL, 'ं');
+
+/** Used until js/names-hi.js is loaded. Search accepts that module, and then finds Hindi names too. */
+export const NO_HINDI = { NAMES_HI: {}, STATES_HI: {} };
+const namesOf = (d, hindi) => [d.name, hindi.NAMES_HI[d.id]].filter(Boolean).map(normalise);
+const statesOf = (d, hindi) => [d.state, hindi.STATES_HI[d.state]].filter(Boolean).map(normalise);
 
 /** How many single-letter changes turn one word into the other. */
 export function editDistance(a, b) {
@@ -62,20 +75,22 @@ export function editDistance(a, b) {
  * Districts matching typed text: names that start with it, then names containing it, then other
  * spellings. If nothing matches, names that are a typo or two away.
  */
-export function search(districts, text) {
+export function search(districts, text, hindi = NO_HINDI) {
   const q = normalise(text);
   if (!q) return districts;
+  // Halfway through a Hindi name, the nasal letter just typed may turn out to be the dot: च, चन, चन्द = चंद
+  const typed = [q, q.replace(/[ङञणनम]्?$/, 'ं')];
   const rank = (d) => {
-    const n = normalise(d.name);
-    if (n.startsWith(q)) return 0;
-    if (n.includes(q)) return 1;
+    const names = namesOf(d, hindi);
+    if (names.some((n) => typed.some((x) => n.startsWith(x)))) return 0;
+    if (names.some((n) => typed.some((x) => n.includes(x)))) return 1;
     return d.aliases.some((a) => normalise(a).startsWith(q)) ? 2 : 3;
   };
   const found = districts.map((d) => [rank(d), d]).filter((x) => x[0] < 3);
   if (!found.length && q.length >= 4) {
     const allowed = q.length >= 7 ? 2 : 1;
     for (const d of districts) {
-      const off = Math.min(...[d.name, ...d.aliases].map(normalise).flatMap((n) => [n, n.slice(0, q.length)]).map((n) => editDistance(q, n)));
+      const off = Math.min(...[...namesOf(d, hindi), ...d.aliases.map(normalise)].flatMap((n) => [n, n.slice(0, q.length)]).map((n) => editDistance(q, n)));
       if (off <= allowed) found.push([off, d]);
     }
   }
@@ -83,10 +98,14 @@ export function search(districts, text) {
 }
 
 /** The one district meant by fully typed text, or null. In a list with several states, the state can follow the name. */
-export function exactMatch(districts, text) {
+export function exactMatch(districts, text, hindi = NO_HINDI) {
   const q = normalise(text);
   if (!q) return null;
-  const tests = [(d) => normalise(d.name + d.state) === q, (d) => normalise(d.name) === q, (d) => d.aliases.some((a) => normalise(a) === q)];
+  const tests = [
+    (d) => namesOf(d, hindi).some((name) => statesOf(d, hindi).some((state) => name + state === q)),
+    (d) => namesOf(d, hindi).includes(q),
+    (d) => d.aliases.some((a) => normalise(a) === q),
+  ];
   for (const same of tests) {
     const found = districts.filter(same);
     if (found.length) return found.length === 1 ? found[0] : null;
@@ -170,16 +189,20 @@ export const currentStreak = (save, day) => (save.lastWin !== null && save.lastW
 /** 0 to 4 filled squares: closer guesses fill more. Hard mode covers all India, so its steps are wider. */
 export const closeness = (km, hard = false) => (hard ? [1200, 600, 300, 100] : [400, 200, 100, 50]).filter((limit) => km < limit).length;
 
-/** Result text with no district names, and no distances, which would give friends a big clue. */
-export function shareText({ day, state, guesses, answer, streak, url, hard = false }) {
+/**
+ * Result text with no district names, and no distances, which would give friends a big clue.
+ * t picks the language, and state should already be in that language.
+ */
+export function shareText({ day, state, guesses, answer, streak, url, hard = false, t = makeT('en', TEXT) }) {
   const won = guesses.at(-1).id === answer.id;
   const lines = guesses.map((g) => {
     if (g.id === answer.id) return '🟩🟩🟩🟩🟩 🎯';
     const n = closeness(distanceKm(g, answer), hard);
     return '🟨'.repeat(n) + '⬜'.repeat(5 - n) + ' ' + DIRECTIONS[directionIndex(g, answer)].arrow;
   });
-  const out = [`Guess the District #${day} ${won ? guesses.length : 'X'}/${MAX_GUESSES}`, hard ? 'Hard mode: state hidden' : `Hint: ${state}`, ...lines];
-  if (streak > 1) out.push(`🔥 ${streak} days in a row`);
+  const score = t('share.score', { day, tries: won ? guesses.length : 'X', max: MAX_GUESSES });
+  const out = [score, hard ? t('share.hard') : t('share.hint', { state }), ...lines];
+  if (streak > 1) out.push(t('share.streak', { n: streak }));
   if (url) out.push(url);
   return out.join('\n');
 }

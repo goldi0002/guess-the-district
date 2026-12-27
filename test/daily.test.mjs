@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dayNumber, dailyId, msToNextDay, updateOrder } from '../js/logic.js';
-import { ORDER } from '../js/data.js';
+import { DISTRICTS, ORDER } from '../js/data.js';
+import { GAP, spreadOrder } from '../scripts/spread-order.mjs';
 
 const at = (s) => Date.parse(s);
 
@@ -45,4 +46,24 @@ test('adding districts leaves the coming days alone and still uses each one once
     assert.deepEqual([...next].sort(), [1, 2, 3, 4, 6, 7, 8]);
   }
   assert.throws(() => updateOrder(old, [1, 3, 4], 3));
+});
+
+test('from day 32 on, a state never comes up twice within a week', () => {
+  const states = new Map(DISTRICTS.map((d) => [d.id, d.state]));
+  for (let day = 32; day <= ORDER.length; day++) {
+    const near = Array.from({ length: GAP }, (_, i) => states.get(dailyId(ORDER, day - 1 - i)));
+    assert.ok(!near.includes(states.get(dailyId(ORDER, day))), `day ${day}`);
+  }
+  // The order then starts again: the last days must not clash with the first ones either.
+  for (let day = 1; day <= GAP; day++) {
+    const last = ORDER.slice(ORDER.length - GAP + day - 1).map((id) => states.get(id));
+    assert.ok(!last.includes(states.get(ORDER[day - 1])), `day ${day} after the restart`);
+  }
+});
+
+test('spreading states out keeps the coming days and every district', () => {
+  const order = Array.from({ length: 70 }, (_, i) => i);
+  const next = spreadOrder(order, (id) => id % 10, 8);
+  assert.deepEqual(next.slice(0, 8), order.slice(0, 8));
+  assert.deepEqual([...next].sort((a, b) => a - b), order);
 });

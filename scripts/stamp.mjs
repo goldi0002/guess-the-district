@@ -2,7 +2,7 @@
 // too, so browsers fetch the new one instead of mixing it with old copies. It also tells sw.js which
 // files make up this version, for playing offline. Run before every upload.
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const root = new URL('../', import.meta.url);
@@ -12,15 +12,16 @@ const stamped = (p) => `${p}?v=${code(read(p))}`;
 const ICONS = ['icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 export function stamp(html) {
-  const imports = Object.fromEntries(['data', 'logic', 'scenes'].map((m) => [`./js/${m}.js`, `./${stamped(`js/${m}.js`)}`]));
+  const modules = readdirSync(new URL('js/', root)).filter((f) => f !== 'app.js').sort();
+  const imports = Object.fromEntries(modules.map((f) => [`./js/${f}`, `./${stamped(`js/${f}`)}`]));
   return html
     .replace(/<script type="importmap">.*?<\/script>/s, `<script type="importmap">${JSON.stringify({ imports })}</script>`)
-    .replace(/href="css\/style\.css[^"]*"/, `href="${stamped('css/style.css')}"`)
+    .replace(/href="(css\/[\w-]+\.css)[^"]*"/g, (_, p) => `href="${stamped(p)}"`)
     .replace(/src="js\/app\.js[^"]*"/, `src="${stamped('js/app.js')}"`);
 }
 /** Fills in sw.js. Its version changes when anything the player loads changes. */
 export function stampWorker(worker, html) {
-  const files = [...html.matchAll(/"(?:\.\/)?((?:css|js)\/\w+\.\w+\?v=\w{8})"/g)].map((m) => m[1]);
+  const files = [...html.matchAll(/"(?:\.\/)?((?:css|js)\/[\w-]+\.\w+\?v=\w{8})"/g)].map((m) => m[1]);
   const plain = ['manifest.webmanifest', 'icon.svg'];
   const version = code(html, ...plain.map(read), ...ICONS.map((p) => readFileSync(new URL(p, root))));
   return worker

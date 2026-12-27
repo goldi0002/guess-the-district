@@ -6,6 +6,9 @@
     "start": "node scripts/serve.mjs",
     "test": "node --test",
     "build-data": "node scripts/build-data.mjs",
+    "build-extra": "node scripts/build-extra.mjs",
+    "spread-order": "node scripts/spread-order.mjs",
+    "hindi-review": "node scripts/hindi-review.mjs",
     "stamp": "node scripts/stamp.mjs"
   }
 }

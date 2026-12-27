@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
 import { dayNumber, distanceKm, editDistance, updateOrder } from '../js/logic.js';
+import { spreadOrder } from './spread-order.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -120,6 +121,8 @@ if (existsSync(orderFile)) {
   if (order.length !== ids.length || !ids.every((id) => order.includes(id))) {
     const keep = Math.max(0, dayNumber(Date.now())) + 30;
     order = updateOrder(order, ids, keep, () => randomInt(2 ** 40) / 2 ** 40);
+    const states = new Map(used.map((d) => [d.id, d.state]));
+    order = spreadOrder(order, (id) => states.get(id), keep);
     writeFileSync(orderFile, JSON.stringify(order) + '\n');
     console.log(`Daily order updated. The first ${keep} days did not change.`);
   }

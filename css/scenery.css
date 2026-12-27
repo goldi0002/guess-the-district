@@ -1,0 +1,39 @@
+/* The scenery behind the stone: four layers painted once by js/scenes.js, over a plain sky while it loads.
+   All movement here is transform, translate or opacity, so the phone only slides finished pictures. */
+.view { position: relative; overflow: hidden; background: linear-gradient(#6db3e0, #e6f3f2); --on-sky: #17302a; }
+.view[data-time="dawn"] { background: linear-gradient(#a9c6e3, #ffdcb4); }
+.view[data-time="dusk"] { background: linear-gradient(#a99bce, #ffa35c); }
+.view[data-time="night"] { background: linear-gradient(#0a1530, #2f4f78); --on-sky: #f1f5fb; --focus: #8fc0ff; }
+header, #streak { color: var(--on-sky); }
+
+#scenery { position: absolute; inset: 0; isolation: isolate; pointer-events: none; opacity: 0; }
+#scenery.ready { opacity: 1; }
+#scenery canvas { position: absolute; left: 0; }
+#scenery .sky, #scenery::after { z-index: -1; }
+
+/* A few brighter stars beside the top of the stone, below the header text */
+.view[data-time="night"] #scenery::before, .view[data-time="night"] #scenery::after { content: ""; position: absolute; inset: 27% 0 58%; }
+.view[data-time="night"] #scenery::before { z-index: -1; }
+#scenery::before { background: radial-gradient(circle at 5% 30%, #fff 0.8px, #fff0 1.8px), radial-gradient(circle at 77% 15%, #fff 0.8px, #fff0 1.8px), radial-gradient(circle at 21% 12%, #ffe8c8 0.6px, #fff0 1.5px); }
+#scenery::after { background: radial-gradient(circle at 13% 62%, #d5e4ff 0.8px, #fff0 1.8px), radial-gradient(circle at 95% 72%, #fff 0.8px, #fff0 1.8px), radial-gradient(circle at 70% 5%, #fff 0.6px, #fff0 1.5px); }
+
+/* Movement only for people who have not asked for less of it */
+@media (prefers-reduced-motion: no-preference) {
+  #scenery { transition: opacity 0.4s; }
+  #scenery .clouds { animation: drift var(--drift-time) linear infinite; }
+  .view[data-time="night"] #scenery::before { animation: twinkle 5s ease-in-out infinite alternate; }
+  .view[data-time="night"] #scenery::after { animation: twinkle 7s -3s ease-in-out infinite alternate; }
+  #scenery.paused .clouds, #scenery.paused::before, #scenery.paused::after { animation-play-state: paused !important; }
+
+  /* While the page scrolls up, far things follow more slowly than near ones. They only ever move
+     down, behind the layer in front, so no edge can show. Browsers without this feature keep them still. */
+  @supports (animation-timeline: scroll()) {
+    #scenery .sky { --slide: 5.5rem; animation: slide linear both; animation-timeline: scroll(root); animation-range: 0 24rem; }
+    #scenery .clouds { --slide: 4.25rem; animation: drift var(--drift-time) linear infinite, slide auto linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 24rem; }
+    #scenery .far { --slide: 2.25rem; animation: slide linear both; animation-timeline: scroll(root); animation-range: 0 24rem; }
+  }
+}
+/* The clouds are painted twice side by side, so half their width brings them back to the start. */
+@keyframes drift { to { translate: -50% 0; } }
+@keyframes slide { to { transform: translateY(var(--slide)); } }
+@keyframes twinkle { to { opacity: 0.25; } }

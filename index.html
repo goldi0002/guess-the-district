@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guess the District</title>
+  <title data-t="title">Guess the District</title>
   <meta name="description" content="A new Indian district to find every day. Six tries, with distance and direction after each guess.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Guess the District">
@@ -22,27 +22,32 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="District">
-  <link rel="stylesheet" href="css/style.css?v=baae4686">
+  <link rel="stylesheet" href="css/style.css?v=618b262e">
+  <link rel="stylesheet" href="css/scenery.css?v=49ff832e">
+  <link rel="stylesheet" href="css/reveal.css?v=2c73a754">
+  <link rel="stylesheet" href="css/collection.css?v=68d8b4da">
   <!-- npm run stamp adds ?v= codes, so an update never mixes old and new files. -->
-  <script type="importmap">{"imports":{"./js/data.js":"./js/data.js?v=6371d50e","./js/logic.js":"./js/logic.js?v=c04bdbb3","./js/scenes.js":"./js/scenes.js?v=74f38fd2"}}</script>
-  <script type="module" src="js/app.js?v=dc706a28"></script>
+  <script type="importmap">{"imports":{"./js/collection.js":"./js/collection.js?v=86137c41","./js/data.js":"./js/data.js?v=3804479d","./js/facts.js":"./js/facts.js?v=356814f8","./js/logic.js":"./js/logic.js?v=8c88dcef","./js/names-hi.js":"./js/names-hi.js?v=39d7ab9c","./js/reveal.js":"./js/reveal.js?v=0b0e56a9","./js/scenes.js":"./js/scenes.js?v=e14aa724","./js/text.js":"./js/text.js?v=bb9d954b"}}</script>
+  <script type="module" src="js/app.js?v=40b10a29"></script>
 </head>
 <body>
   <main>
     <div class="view">
-      <canvas id="scenery" aria-hidden="true"></canvas>
+      <div id="scenery" aria-hidden="true"></div>
       <div class="column">
         <header>
-          <h1>Guess the District</h1>
-          <button type="button" class="plain" id="open-stats">Stats</button>
-          <button type="button" class="plain" id="open-help">Help</button>
+          <h1 data-t="title">Guess the District</h1>
+          <button type="button" class="plain" id="language" lang="hi" data-t="language.other">हिन्दी</button>
+          <button type="button" class="plain" id="open-found" data-t="menu.found">Found</button>
+          <button type="button" class="plain" id="open-stats" data-t="menu.stats">Stats</button>
+          <button type="button" class="plain" id="open-help" data-t="menu.help">Help</button>
         </header>
-        <div class="modes" role="group" aria-label="Game type">
-          <button type="button" id="mode-daily" aria-pressed="true">Today</button>
-          <button type="button" id="mode-practice" aria-pressed="false">Practice</button>
+        <div class="modes" role="group" aria-label="Game type" data-t-label="mode.label">
+          <button type="button" id="mode-daily" aria-pressed="true" data-t="mode.daily">Today</button>
+          <button type="button" id="mode-practice" aria-pressed="false" data-t="mode.practice">Practice</button>
           <p id="streak"></p>
         </div>
-        <section class="stone" id="stone" aria-label="Mystery district">
+        <section class="stone" id="stone" aria-label="Mystery district" data-t-label="stone.label">
           <p class="stone-cap" id="state"></p>
           <div class="stone-face">
             <p class="stone-main" id="stone-main">?</p>
@@ -55,72 +60,84 @@
 
     <div class="column ground">
       <p class="picker" id="picker" hidden>
-        <label for="practice-state">State</label>
-        <select id="practice-state"><option value="">Any state</option></select>
+        <label for="practice-state" data-t="practice.state">State</label>
+        <select id="practice-state"><option value="" data-t="practice.any">Any state</option></select>
       </p>
 
       <form id="form" autocomplete="off" novalidate>
-        <label for="guess" id="guess-label">Your guess</label>
+        <label for="guess" id="guess-label" data-t="guess.label">Your guess</label>
         <div class="entry">
           <div class="combo">
             <input id="guess" type="text" role="combobox" aria-expanded="false" aria-controls="options"
               aria-autocomplete="list" aria-describedby="message" autocapitalize="words" autocorrect="off"
               spellcheck="false" enterkeyhint="go" placeholder="Type a district">
-            <ul id="options" role="listbox" aria-label="Districts" hidden></ul>
+            <ul id="options" role="listbox" tabindex="-1" aria-label="Districts" data-t-label="guess.list" hidden></ul>
           </div>
-          <button type="submit" class="main">Guess</button>
+          <button type="submit" class="main" data-t="guess.submit">Guess</button>
         </div>
         <p id="message" role="alert"></p>
-        <label class="hard" id="hard-row"><input type="checkbox" id="hard"> Hard mode: hide the state for three guesses</label>
+        <label class="hard" id="hard-row"><input type="checkbox" id="hard"> <span data-t="guess.hard">Hard mode: hide the state for three guesses</span></label>
       </form>
 
       <section id="result" hidden>
-        <button type="button" class="main" id="share">Share result</button>
-        <button type="button" id="copy" hidden>Copy result</button>
-        <button type="button" class="main" id="next-round">Next district</button>
+        <button type="button" class="main" id="share" data-t="result.share">Share result</button>
+        <button type="button" id="copy" data-t="result.copy" hidden>Copy result</button>
+        <button type="button" class="main" id="next-round" data-t="result.next-round">Next district</button>
         <p id="share-status" role="status"></p>
-        <textarea id="share-text" readonly rows="9" aria-label="Your result to copy" hidden></textarea>
+        <p id="collected"></p>
+        <textarea id="share-text" readonly rows="9" aria-label="Your result to copy" data-t-label="result.text-label" hidden></textarea>
         <p id="next"></p>
       </section>
 
       <p id="live" class="sr-only" role="status"></p>
-      <ol id="guesses" aria-label="Your guesses"></ol>
+      <ol id="guesses" aria-label="Your guesses" data-t-label="board.list"></ol>
 
       <section id="about" hidden>
-        <h2>Closest districts</h2>
+        <h2 data-t="about.where">Where it is</h2>
+        <div id="where"></div>
+        <dl id="facts"></dl>
+        <h2 data-t="about.nearby">Closest districts</h2>
         <ul id="nearby"></ul>
         <p><a id="wiki" target="_blank" rel="noopener noreferrer"></a></p>
       </section>
       <noscript><p>This game needs JavaScript to run.</p></noscript>
 
       <footer>
-        <p>District data from <a href="https://www.geonames.org/">GeoNames</a>, licensed under
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with some names edited.</p>
+        <p><span data-t="credit.source">District data from</span> <a href="https://www.geonames.org/">GeoNames</a><span
+          data-t="credit.licence">, licensed under</span> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><span
+          data-t="credit.edited">, with some names edited. Facts and Hindi names from Wikidata.</span></p>
       </footer>
     </div>
   </main>
 
   <dialog id="help" aria-labelledby="help-title">
-    <h2 id="help-title">How to play</h2>
-    <p>Find the mystery district in six tries. The yellow top of the stone shows its state.</p>
-    <p>After each guess, a green board shows how far away the answer is and which way to go.</p>
+    <h2 id="help-title" data-t="help.title">How to play</h2>
+    <p data-t="help.goal">Find the mystery district in six tries. The yellow top of the stone shows its state.</p>
+    <p data-t="help.board">After each guess, a green board shows how far away the answer is and which way to go.</p>
     <div class="board" id="example"></div>
-    <p>Here the answer is 140 km north-west of East Singhbhum. More yellow blocks mean you are closer.</p>
-    <p>In hard mode the state stays hidden for three guesses, and you can guess any district in India. Choose it before your first guess.</p>
-    <p>A new district arrives at midnight India time. Practice games are unlimited and never change your streak.</p>
-    <p>Distances run between one point in each district: usually its centre, or the main town for the newest districts. Bichom in Arunachal Pradesh is not in the list yet.</p>
-    <p id="install-tip">To keep the game on your phone, choose "Add to Home Screen" in your browser's menu. It opens like an app and works without internet. On an iPhone, the app keeps its own streak and stats, separate from Safari.</p>
-    <button type="button" id="install" hidden>Add to home screen</button>
-    <form method="dialog"><button class="main">Close</button></form>
+    <p data-t="help.example">Here the answer is 140 km north-west of East Singhbhum. More yellow blocks mean you are closer.</p>
+    <p data-t="help.hard">In hard mode the state stays hidden for three guesses, and you can guess any district in India. Choose it before your first guess.</p>
+    <p data-t="help.daily">A new district arrives at midnight India time. Practice games are unlimited and never change your streak.</p>
+    <p><span data-t="help.distance">Distances run between one point in each district: usually its centre, or the main town for the newest districts.</span>
+      <span data-t="help.missing">Bichom in Arunachal Pradesh is not in the list yet.</span></p>
+    <p id="install-tip" data-t="help.install">To keep the game on your phone, choose "Add to Home Screen" in your browser's menu. It opens like an app and works without internet. On an iPhone, the app keeps its own streak and stats, separate from Safari.</p>
+    <button type="button" id="install" data-t="help.install-button" hidden>Add to home screen</button>
+    <form method="dialog"><button class="main" data-t="close">Close</button></form>
+  </dialog>
+
+  <dialog id="found" aria-labelledby="found-title">
+    <h2 id="found-title" data-t="collection.title">Your India</h2>
+    <div id="found-list"></div>
+    <form method="dialog"><button class="main" data-t="close">Close</button></form>
   </dialog>
 
   <dialog id="stats" aria-labelledby="stats-title">
-    <h2 id="stats-title">Your daily stats</h2>
+    <h2 id="stats-title" data-t="stats.title">Your daily stats</h2>
     <dl id="totals"></dl>
-    <h3>Tries needed</h3>
+    <h3 data-t="stats.spread">Tries needed</h3>
     <ol id="spread"></ol>
-    <p>Stats are kept only in this browser.</p>
-    <form method="dialog"><button class="main">Close</button></form>
+    <p data-t="stats.where">Stats are kept only in this browser.</p>
+    <form method="dialog"><button class="main" data-t="close">Close</button></form>
   </dialog>
 </body>
 </html>

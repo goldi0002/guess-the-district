@@ -1,0 +1,75 @@
+/* Your India: a stone for the total, then one road board per state.
+   A board starts bare, turns green with the first district found and yellow when the state is complete. */
+.collection { display: grid; gap: 0.375rem; }
+.collection h3 { margin-top: 0.75rem; }
+
+.collection-stone {
+  width: min(11rem, 100%);
+  margin: 0 auto 0.375rem;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 5.5rem 5.5rem 0 0;
+  background: var(--lime);
+  color: var(--ink);
+  line-height: 1.2;
+  text-align: center;
+}
+.collection-cap { padding: 1.5rem 1rem 0.5rem; border-bottom: 2px solid var(--ink); background: var(--paint); font-size: 1.125rem; font-weight: 700; }
+.collection-face { padding: 0.5rem 0.5rem 0.75rem; text-wrap: balance; }
+.collection-face strong { display: block; font-size: 2.75rem; line-height: 1.05; }
+.collection-states { text-align: center; }
+
+.collection-state { overflow: hidden; border: 2px solid var(--edge); border-radius: 0.375rem; background: var(--field); }
+.collection-state summary {
+  display: grid;
+  grid-template-columns: 1fr auto 0.625rem;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.collection-state summary::-webkit-details-marker { display: none; }
+/* The board clips its corners, so the focus ring goes inside, in the text colour to show on every board. */
+.collection-state summary:focus-visible { outline-color: currentColor; outline-offset: -5px; }
+/* Arrow: points down, and up when open */
+.collection-state summary::after {
+  content: "";
+  grid-area: 1 / 3;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.125rem) rotate(45deg);
+}
+.collection-state[open] summary::after { transform: translateY(0.125rem) rotate(225deg); }
+.collection-name { overflow-wrap: anywhere; font-weight: 700; }
+.collection-count { font-variant-numeric: tabular-nums; }
+
+.collection-state.started { border-color: var(--board); }
+.collection-state.started summary { background: var(--board); color: #fff; }
+.collection-bar { grid-column: 1 / -1; height: 0.375rem; background: #ffffff40; }
+.collection-bar span { display: block; min-width: 0.25rem; height: 100%; background: var(--paint); }
+
+.collection-state.done { border-color: var(--ink); }
+.collection-state.done summary { background: var(--paint); color: var(--ink); }
+/* Tick beside "All 14 found" */
+.collection-state.done .collection-count::before {
+  content: "";
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.8125rem;
+  margin-right: 0.5625rem;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.collection-body { display: grid; gap: 0.625rem; padding: 0.75rem; }
+/* Columns fit their names, so Thiruvananthapuram stays on one line. */
+.collection-districts { display: grid; grid-template-columns: auto auto; gap: 0 0.75rem; padding: 0; list-style: none; font-size: 0.9375rem; line-height: 1.25; }
+.collection-districts li { padding: 0.1875rem 0; overflow-wrap: anywhere; }
+.collection-body button { background: transparent; }
