@@ -73,7 +73,9 @@ Accents and the words "District" and "Division" were removed throughout. These s
 | Jharkhand | Pashchim Singhbhum | West Singhbhum | GeoNames alternate name |
 | Assam | Sibsagar | Sivasagar | GeoNames alternate name |
 | Karnataka | Shimoga | Shivamogga | GeoNames alternate name |
+| Uttar Pradesh | Shajahanpur | Shahjahanpur | GeoNames alternate name |
 | Chhattisgarh | Raj Nandgaon | Rajnandgaon | GeoNames alternate name |
+| Jammu and Kashmir | Rajauri | Rajouri | GeoNames alternate name |
 | West Bengal | Puruliya | Purulia | GeoNames alternate name |
 | Bihar | Purba Champaran | East Champaran | GeoNames alternate name |
 | Bihar | Pashchim Champaran | West Champaran | GeoNames alternate name |
@@ -82,24 +84,28 @@ Accents and the words "District" and "Division" were removed throughout. These s
 | Madhya Pradesh | Narsimhapur | Narsinghpur | GeoNames alternate name |
 | Karnataka | Mysore | Mysuru | GeoNames alternate name |
 | Gujarat | Mahesana | Mehsana | GeoNames alternate name |
+| Telangana | Mahbubnagar | Mahabubnagar | GeoNames alternate name |
 | Himachal Pradesh | Lahul and Spiti | Lahaul and Spiti | GeoNames alternate name |
 | Himachal Pradesh | Kulu | Kullu | GeoNames alternate name |
 | Uttar Pradesh | Kheri | Lakhimpur Kheri | GeoNames alternate name |
 | Uttar Pradesh | Kanpur | Kanpur Nagar | GeoNames alternate name |
 | Tamil Nadu | Kanniyakumari | Kanyakumari | GeoNames alternate name |
 | West Bengal | Hugli | Hooghly | GeoNames alternate name |
+| Jharkhand | Hazaribag | Hazaribagh | GeoNames alternate name |
 | West Bengal | Haora | Howrah | GeoNames alternate name |
 | Karnataka | Gulbarga | Kalaburagi | GeoNames alternate name |
 | Uttarakhand | Garhwal | Pauri Garhwal | GeoNames alternate name |
 | Rajasthan | Ganganagar | Sri Ganganagar | Wikidata Q1419696 |
 | Uttar Pradesh | Ferrukhabad | Farrukhabad | GeoNames alternate name |
+| Andhra Pradesh | YSR | YSR Kadapa | GeoNames alternate name |
 | Rajasthan | Chittaurgarh | Chittorgarh | GeoNames alternate name |
 | Maharashtra | Bid | Beed | GeoNames alternate name |
 | Karnataka | Bijapur | Vijayapura | GeoNames alternate name |
 | Karnataka | Belgaum | Belagavi | GeoNames alternate name |
+| Jammu and Kashmir | Baramula | Baramulla | GeoNames alternate name |
 | Uttar Pradesh | Bara Banki | Barabanki | GeoNames alternate name |
 | Karnataka | Bangalore Urban | Bengaluru Urban | GeoNames alternate name |
-| Karnataka | Bangalore Rural | Bengaluru Rural | GeoNames alternate name |
+| Karnataka | Bangalore Rural | Bengaluru North | Wikidata Q806464 |
 | Gujarat | Banas Kantha | Banaskantha | GeoNames alternate name |
 | Odisha | Baleshwar | Balasore | GeoNames alternate name |
 | Gujarat | Ahmadabad | Ahmedabad | GeoNames alternate name |
@@ -115,6 +121,7 @@ Accents and the words "District" and "Division" were removed throughout. These s
 | Chhattisgarh | Kabeerdham | Kabirdham | GeoNames alternate name |
 | Tamil Nadu | Thiruvallur | Tiruvallur | GeoNames alternate name |
 | Tamil Nadu | Kancheepuram | Kanchipuram | GeoNames alternate name |
+| Tamil Nadu | Villupuram | Viluppuram | GeoNames alternate name |
 | Tamil Nadu | Thiruvarur | Tiruvarur | GeoNames alternate name |
 | Rajasthan | Dhaulpur | Dholpur | GeoNames alternate name |
 | Jharkhand | Purbi Singhbhum | East Singhbhum | GeoNames alternate name |
@@ -125,6 +132,7 @@ Accents and the words "District" and "Division" were removed throughout. These s
 | Punjab | Muktsar | Sri Muktsar Sahib | GeoNames alternate name |
 | Karnataka | Chikkaballapur | Chikkaballapura | GeoNames alternate name |
 | Karnataka | Chamrajnagar | Chamarajanagar | GeoNames alternate name |
+| Karnataka | Ramanagara | Bengaluru South | Wikidata Q427679 |
 | Punjab | Ajitgarh | Sahibzada Ajit Singh Nagar | GeoNames alternate name |
 | Punjab | Shahid Bhagat Singh Nagar | Shaheed Bhagat Singh Nagar | Wikidata Q202710 |
 | Odisha | Baragarh | Bargarh | GeoNames alternate name |
@@ -148,6 +156,7 @@ Accents and the words "District" and "Division" were removed throughout. These s
 | Telangana | Jangoan | Jangaon | Wikidata Q28170170 |
 | Telangana | Jagitial | Jagtial | Wikidata Q28169780 |
 | Telangana | Kumuram Bheem Asifabad | Kumaram Bheem Asifabad | Wikidata Q28170184 |
+| Chhattisgarh | Gaurella Pendra Marwahi | Gaurela-Pendra-Marwahi | Wikidata Q96584972 |
 | Chhattisgarh | Khairgarh Chhuikhadan Gandai | Khairagarh-Chhuikhadan-Gandai | Wikidata Q113485010 |
 | Chhattisgarh | Manendragarh Chirimiri Bharatpur | Manendragarh-Chirmiri-Bharatpur | Wikidata Q108427451 |
 | Chhattisgarh | Mohla Manpur Ambagarh Chouki | Mohla-Manpur-Ambagarh Chowki | Wikidata Q108569901 |

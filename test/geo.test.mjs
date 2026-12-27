@@ -42,5 +42,5 @@ test('direction: each name has the matching arrow', () => {
 });
 
 test('closeness: fills more squares as guesses get nearer', () => {
-  assert.deepEqual([500, 400, 399, 199, 99, 49].map(closeness), [0, 0, 1, 2, 3, 4]);
+  assert.deepEqual([500, 400, 399, 199, 99, 49].map((km) => closeness(km)), [0, 0, 1, 2, 3, 4]);
 });

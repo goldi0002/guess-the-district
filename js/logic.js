@@ -1,5 +1,7 @@
 // Game rules with no page code, so they can be tested on their own.
 export const MAX_GUESSES = 6;
+/** In hard mode the state stays hidden until this many wrong guesses. */
+export const HARD_GUESSES = 3;
 const DAY_MS = 86400000;
 const IST_OFFSET_MS = 5.5 * 3600000; // India has no daylight saving time.
 const FIRST_DAY = Date.UTC(2026, 11, 27) / DAY_MS; // 27 December 2026 is day 1.
@@ -45,7 +47,21 @@ export function dailyId(order, day) {
 
 export const normalise = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
 
-/** Districts matching typed text: names that start with it, then names containing it, then other spellings. */
+/** How many single-letter changes turn one word into the other. */
+export function editDistance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
+/**
+ * Districts matching typed text: names that start with it, then names containing it, then other
+ * spellings. If nothing matches, names that are a typo or two away.
+ */
 export function search(districts, text) {
   const q = normalise(text);
   if (!q) return districts;
@@ -55,12 +71,32 @@ export function search(districts, text) {
     if (n.includes(q)) return 1;
     return d.aliases.some((a) => normalise(a).startsWith(q)) ? 2 : 3;
   };
-  return districts.map((d) => [rank(d), d]).filter((x) => x[0] < 3).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const found = districts.map((d) => [rank(d), d]).filter((x) => x[0] < 3);
+  if (!found.length && q.length >= 4) {
+    const allowed = q.length >= 7 ? 2 : 1;
+    for (const d of districts) {
+      const off = Math.min(...[d.name, ...d.aliases].map(normalise).flatMap((n) => [n, n.slice(0, q.length)]).map((n) => editDistance(q, n)));
+      if (off <= allowed) found.push([off, d]);
+    }
+  }
+  return found.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+}
+
+/** The one district meant by fully typed text, or null. In a list with several states, the state can follow the name. */
+export function exactMatch(districts, text) {
+  const q = normalise(text);
+  if (!q) return null;
+  const tests = [(d) => normalise(d.name + d.state) === q, (d) => normalise(d.name) === q, (d) => d.aliases.some((a) => normalise(a) === q)];
+  for (const same of tests) {
+    const found = districts.filter(same);
+    if (found.length) return found.length === 1 ? found[0] : null;
+  }
+  return null;
 }
 
 /** wins[0] counts games won on the first try, wins[5] on the sixth. */
 export const newStats = () => ({ wins: Array(MAX_GUESSES).fill(0), losses: 0, best: 0 });
-export const newSave = (day) => ({ day, guesses: [], streak: 0, lastWin: null, stats: newStats() });
+export const newSave = (day) => ({ day, guesses: [], streak: 0, lastWin: null, stats: newStats(), hard: false });
 
 const isCount = (n) => Number.isInteger(n) && n >= 0;
 const validStats = (t) => Boolean(t) && Array.isArray(t.wins) && t.wins.length === MAX_GUESSES
@@ -82,6 +118,7 @@ export function summary(stats) {
 export function restore(saved, day, validIds, answerId) {
   const s = newSave(day);
   if (!saved || typeof saved !== 'object') return s;
+  s.hard = saved.hard === true; // the choice carries over to the next day
   if (Number.isInteger(saved.streak) && saved.streak > 0 && Number.isInteger(saved.lastWin)) {
     s.streak = saved.streak;
     s.lastWin = saved.lastWin;
@@ -108,6 +145,9 @@ export function status(save, answerId) {
   return save.guesses.length >= MAX_GUESSES ? 'lost' : 'playing';
 }
 
+/** Whether the player may see the state yet. */
+export const stateShown = (save, answerId) => !save.hard || save.guesses.length >= HARD_GUESSES || status(save, answerId) !== 'playing';
+
 /** Adds a guess and updates the streak. Returns a new save. */
 export function addGuess(save, id, answerId) {
   if (status(save, answerId) !== 'playing' || save.guesses.includes(id)) return save;
@@ -127,18 +167,18 @@ export function addGuess(save, id, answerId) {
 /** A streak is alive if the player won today or yesterday. */
 export const currentStreak = (save, day) => (save.lastWin !== null && save.lastWin >= day - 1 ? save.streak : 0);
 
-/** 0 to 4 filled squares: closer guesses fill more. */
-export const closeness = (km) => [400, 200, 100, 50].filter((limit) => km < limit).length;
+/** 0 to 4 filled squares: closer guesses fill more. Hard mode covers all India, so its steps are wider. */
+export const closeness = (km, hard = false) => (hard ? [1200, 600, 300, 100] : [400, 200, 100, 50]).filter((limit) => km < limit).length;
 
 /** Result text with no district names, and no distances, which would give friends a big clue. */
-export function shareText({ day, state, guesses, answer, streak, url }) {
+export function shareText({ day, state, guesses, answer, streak, url, hard = false }) {
   const won = guesses.at(-1).id === answer.id;
   const lines = guesses.map((g) => {
     if (g.id === answer.id) return '🟩🟩🟩🟩🟩 🎯';
-    const n = closeness(distanceKm(g, answer));
+    const n = closeness(distanceKm(g, answer), hard);
     return '🟨'.repeat(n) + '⬜'.repeat(5 - n) + ' ' + DIRECTIONS[directionIndex(g, answer)].arrow;
   });
-  const out = [`Guess the District #${day} ${won ? guesses.length : 'X'}/${MAX_GUESSES}`, `Hint: ${state}`, ...lines];
+  const out = [`Guess the District #${day} ${won ? guesses.length : 'X'}/${MAX_GUESSES}`, hard ? 'Hard mode: state hidden' : `Hint: ${state}`, ...lines];
   if (streak > 1) out.push(`🔥 ${streak} days in a row`);
   if (url) out.push(url);
   return out.join('\n');

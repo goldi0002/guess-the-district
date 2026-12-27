@@ -1,7 +1,7 @@
 // Builds js/data.js and DATA_REPORT.md from the files in data/source.
 // Run with: npm run build-data
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { distanceKm } from '../js/logic.js';
+import { distanceKm, editDistance } from '../js/logic.js';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -33,7 +33,8 @@ for (const d of rows) count[d.state] = (count[d.state] || 0) + 1;
 const used = rows.filter((d) => count[d.state] >= MIN_DISTRICTS);
 
 // Every changed spelling needs evidence: GeoNames' own alternate names, or a
-// Wikidata label that either links to this GeoNames id or has a point within 60 km.
+// Wikidata label that links to this GeoNames id, has a point within 60 km, or (when
+// Wikidata has no point) differs from the GeoNames spelling by at most two letters.
 const changes = [];
 const pending = new Map(Object.entries(corrections));
 for (const d of used) {
@@ -44,7 +45,8 @@ for (const d of used) {
   pending.delete(k);
   let evidence = d.alt.some((a) => key(a) === key(to)) ? 'GeoNames alternate name' : null;
   if (!evidence) {
-    const w = wikidata.find((x) => key(x.name) === key(to) && (x.geonamesId === d.id || x.points.some((p) => distanceKm(d, { lat: p[0], lon: p[1] }) < 60)));
+    const w = wikidata.find((x) => key(x.name) === key(to) && (x.geonamesId === d.id || x.points.some((p) => distanceKm(d, { lat: p[0], lon: p[1] }) < 60)
+      || (!x.points.length && editDistance(key(d.name), key(to)) <= 2)));
     if (w) evidence = `Wikidata ${w.q}`;
   }
   if (!evidence) { console.error(`NO EVIDENCE: ${k} -> ${to}`); process.exitCode = 1; continue; }
@@ -64,6 +66,9 @@ for (const d of used) {
   if (!(d.lat > 6 && d.lat < 37.6 && d.lon > 68 && d.lon < 97.5) || !c || c.own < 1) problems.outside.push(`${d.name}, ${d.state}`);
 }
 
+// Other names people type: old names and main cities. For search only, never shown.
+const searchNames = new Map(Object.entries(JSON.parse(read('data/search-names.json'))));
+
 // Latin-script alternate spellings, for search only.
 for (const d of used) {
   const taken = new Set(used.filter((o) => o !== d && o.state === d.state).map((o) => key(o.name)));
@@ -75,8 +80,13 @@ for (const d of used) {
     if (k.length < 3 || k === key(d.name) || taken.has(k) || found.has(k)) continue;
     found.set(k, tidy(a));
   }
+  const extra = searchNames.get(`${d.state}|${d.name}`) || [];
+  searchNames.delete(`${d.state}|${d.name}`);
+  for (const a of extra) if (!found.has(key(a))) found.set(key(a), a);
   d.aliases = [...found.values()];
 }
+
+for (const k of searchNames.keys()) { console.error(`UNUSED SEARCH NAME: ${k}`); process.exitCode = 1; }
 
 used.sort((a, b) => a.state.localeCompare(b.state) || a.name.localeCompare(b.name));
 

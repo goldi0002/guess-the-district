@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Link preview image</title>
+<!-- Draws preview.jpg (1200 x 630), the picture shown when the game's link is shared. -->
+<canvas id="c" width="1200" height="630"></canvas>
+<script type="module">
+import { paintScene } from '../js/scenes.js';
+const c = document.getElementById('c'), x = c.getContext('2d'), k = 1.5;
+const W = 1200 / k, H = 630 / k, roadY = 366, left = 226, half = 122, top = 92;
+const font = '"DIN Alternate", Bahnschrift, Roboto, "Segoe UI", sans-serif';
+x.save(); x.scale(k, k);
+// The scene is centred on the stone, so paint it wide and shift it.
+x.translate(left - W, 0);
+paintScene(x, { width: W * 2, height: H, roadY, stoneWidth: half * 2, terrain: 'mountains', time: 'day' });
+x.restore(); x.scale(k, k);
+const shape = () => { x.beginPath(); x.arc(left, top + half, half, Math.PI, 0); x.lineTo(left + half, roadY); x.lineTo(left - half, roadY); x.closePath(); };
+x.save(); shape(); x.clip();
+x.fillStyle = '#f6f5ee'; x.fillRect(0, 0, W, H);
+x.fillStyle = '#f7bd00'; x.fillRect(0, 0, W, top + 104);
+x.fillStyle = '#17302a'; x.fillRect(0, top + 104, W, 2.5);
+const g = x.createLinearGradient(left - half, 0, left + half, 0);
+for (const [at, colour] of [[0, '#10201c55'], [0.09, '#10201c10'], [0.26, '#ffffff40'], [0.55, '#ffffff00'], [0.86, '#10201c1c'], [1, '#10201c70']]) g.addColorStop(at, colour);
+x.fillStyle = g; x.fillRect(0, 0, W, H);
+for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(60,50,30,${Math.random() * 0.13})`; x.fillRect(left - half + Math.random() * half * 2, top + Math.random() * 280, 1.2, 1.2); }
+x.restore();
+x.fillStyle = '#17302a'; x.textAlign = 'center';
+x.font = `700 30px ${font}`; x.fillText('India', left, top + 72);
+x.font = `700 132px ${font}`; x.fillText('?', left, top + 236);
+// Direction board
+const bx = 398, by = 118, bw = 356, bh = 190;
+x.fillStyle = '#5d666a'; x.fillRect(bx + 48, by + bh, 9, roadY - by - bh); x.fillRect(bx + bw - 57, by + bh, 9, roadY - by - bh);
+x.fillStyle = '#0b6245'; x.beginPath(); x.roundRect(bx, by, bw, bh, 12); x.fill();
+x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.roundRect(bx + 7, by + 7, bw - 14, bh - 14, 8); x.stroke();
+x.fillStyle = '#fff'; x.textAlign = 'left';
+x.font = `700 47px ${font}`; x.fillText('Guess the', bx + 28, by + 62); x.fillText('District', bx + 28, by + 111);
+x.font = `400 21px ${font}`; x.fillText('A new one every day. Six tries.', bx + 28, by + 156);
+x.lineWidth = 9; x.beginPath(); x.moveTo(bx + 262, by + 108); x.lineTo(bx + 318, by + 52); x.moveTo(bx + 276, by + 50); x.lineTo(bx + 320, by + 50); x.lineTo(bx + 320, by + 94); x.stroke();
+for (let i = 0; i < 9; i++) { x.fillStyle = '#f4f3ea'; x.fillRect(26 + i * 88, roadY + 28, 46, 7); }
+window.save = () => new Promise((done) => { c.toBlob(async (b) => { await fetch('/preview.jpg', { method: 'PUT', body: b }); done(b.size); }, 'image/jpeg', 0.86); });
+</script>

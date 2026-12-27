@@ -2,14 +2,6 @@
    The six lane markings on the road are the six tries. */
 :root {
   color-scheme: light dark;
-  --sky: #bfe0ea;
-  --far: #93bcc4;
-  --mid: #86ad7c;
-  --near: #648f55;
-  --leaf: #2f6a45;
-  --trunk: #6c4f35;
-  --snow: #f8fcfd;
-  --sea: #4c9db5;
   --ground: #eef2e6;
   --field: #ffffff;
   --text: #17302a;
@@ -22,18 +14,9 @@
   --paint: #f7bd00;
   --lime: #fdfefb;
   --board: #0b6245;
-  --road: #3d4346;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --sky: #16243f;
-    --far: #263b5a;
-    --mid: #24483f;
-    --near: #1b3a31;
-    --leaf: #0f2a22;
-    --trunk: #0f2a22;
-    --snow: #8ea4c4;
-    --sea: #1d4a68;
     --ground: #15211f;
     --field: #20302d;
     --text: #edf3ee;
@@ -41,9 +24,7 @@
     --edge: #8ba098;
     --error: #ffaca2;
     --focus: #8fc0ff;
-    --road: #2b3033;
   }
-  [data-terrain="desert"].scenery { --far: #4a4a58; --mid: #5b4e46; --near: #463a30; --leaf: #1f1812; }
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -55,17 +36,14 @@ body {
 }
 .column { position: relative; width: 100%; max-width: 30rem; margin: 0 auto; padding: 0 1rem; }
 
-/* Scene */
-[data-terrain="desert"] { --far: #ecd9a6; --mid: #dfbd78; --near: #c99b55; --leaf: #7a5230; }
-.view { position: relative; overflow: hidden; background: var(--sky); }
-.scenery { position: absolute; inset: auto 0 2.5rem; height: 220px; }
-.scenery svg { position: absolute; bottom: 0; left: 50%; margin-left: -800px; }
-@media (min-width: 1600px) { .scenery svg { left: 0; margin: 0; width: 100%; height: auto; } }
-.far { fill: var(--far); } .mid { fill: var(--mid); } .near { fill: var(--near); }
-.leaf { fill: var(--leaf); } .snow { fill: var(--snow); } .sea { fill: var(--sea); }
-.trunk, .frond, .foam { fill: none; stroke: var(--trunk); stroke-width: 5; stroke-linecap: round; }
-.frond { stroke: var(--leaf); }
-.foam { stroke: var(--snow); stroke-width: 2; opacity: 0.6; }
+/* Scene: painted by js/scenes.js, over a plain sky while it loads */
+.view { position: relative; overflow: hidden; background: linear-gradient(#86c0e2, #e9f3ef); --on-sky: #17302a; }
+.view[data-time="dawn"] { background: linear-gradient(#b4cde4, #ffdcb4); }
+.view[data-time="dusk"] { background: linear-gradient(#bda9cc, #ffa765); }
+.view[data-time="night"] { background: linear-gradient(#0a1530, #2b476b); --on-sky: #f1f5fb; --focus: #8fc0ff; }
+#scenery { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.4s; }
+#scenery.ready { opacity: 1; }
+header, #streak { color: var(--on-sky); }
 
 header { display: flex; align-items: center; gap: 0.25rem; padding-top: 0.5rem; }
 h1 { flex: 1; font-size: 1.375rem; line-height: 1.2; }
@@ -76,7 +54,7 @@ button, input, select { min-height: 3rem; border: 2px solid var(--edge); border-
 button { cursor: pointer; touch-action: manipulation; }
 button.main { padding: 0 1.25rem; background: var(--paint); border-color: var(--ink); color: var(--ink); font-weight: 700; }
 button.main:active { transform: translateY(2px); }
-button.plain { min-height: 2.75rem; padding: 0 0.5rem; background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; }
+button.plain { min-height: 2.75rem; padding: 0 0.5rem; background: none; border: 0; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .modes { display: flex; align-items: center; }
@@ -86,18 +64,30 @@ button.plain { min-height: 2.75rem; padding: 0 0.5rem; background: none; border:
 .modes button[aria-pressed="true"] { background: var(--board); color: #fff; }
 #streak { margin-left: auto; }
 
-/* Kilometre stone */
+/* Kilometre stone, with painted-concrete wear and rounded shading */
 .stone {
+  position: relative;
   width: min(15rem, 68vw);
   margin: 1rem auto 0;
-  border: 3px solid var(--ink);
-  border-bottom: 0;
   border-radius: 7.5rem 7.5rem 0 0;
   overflow: hidden;
-  background: var(--lime);
+  background: #f6f5ee;
   color: var(--ink);
   text-align: center;
 }
+.stone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #10201c4d, #10201c0d 9%, #ffffff38 26%, #ffffff00 55%, #10201c1a 86%, #10201c66),
+    linear-gradient(0deg, #6b563840, #6b563800 1.75rem),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .12 0 0 0 1.1 -.5'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+  box-shadow: inset 0 3px 4px #ffffff80, inset 0 0 0 1px #17302a59;
+}
+.view[data-time="night"] .stone { filter: brightness(0.9); }
 .stone-cap {
   display: grid;
   place-items: center;
@@ -108,16 +98,16 @@ button.plain { min-height: 2.75rem; padding: 0 0.5rem; background: none; border:
   font-weight: 700;
   line-height: 1.1;
 }
-.stone-face { display: grid; align-content: center; gap: 0.25rem; min-height: 7rem; padding: 0.625rem; border-top: 3px solid var(--ink); line-height: 1.25; }
+.stone-face { display: grid; align-content: center; gap: 0.25rem; min-height: 7rem; padding: 0.625rem; border-top: 2px solid #17302ab3; line-height: 1.25; }
 .stone-main { font-size: 3.25rem; font-weight: 700; line-height: 1.05; overflow-wrap: break-word; }
 .stone-main.name { font-size: 1.75rem; }
 .stone-main.long { font-size: 1.25rem; }
 .stone.arrived { animation: arrive 0.5s ease-out; transform-origin: bottom; }
 @keyframes arrive { 35% { transform: scale(0.96, 1.05); } 65% { transform: scale(1.03, 0.97); } }
 
-.road { position: relative; display: flex; justify-content: center; align-items: center; gap: 1.25rem; height: 2.5rem; background: var(--road); border-top: 4px solid var(--lime); }
-.road span { width: 2rem; height: 0.375rem; background: var(--lime); }
-.road span.used { background: #757c7f; }
+.road { position: relative; display: flex; justify-content: center; align-items: center; gap: 1.25rem; height: 2.75rem; padding-top: 0.5rem; }
+.road span { width: 2rem; height: 0.375rem; border-radius: 1px; background: #f4f3ea; }
+.road span.used { background: #ffffff38; }
 .road span.won { background: var(--paint); }
 
 /* Marigold petals, once, for a win */
@@ -132,8 +122,8 @@ button.plain { min-height: 2.75rem; padding: 0 0.5rem; background: none; border:
 form label { display: block; margin-bottom: 0.25rem; }
 .entry { display: flex; gap: 0.5rem; }
 .combo { position: relative; flex: 1; min-width: 0; }
-input { width: 100%; padding: 0 0.75rem; background: var(--field); }
-input::placeholder { color: var(--soft); opacity: 1; }
+#guess { width: 100%; padding: 0 0.75rem; background: var(--field); }
+#guess::placeholder { color: var(--soft); opacity: 1; }
 #options {
   position: absolute;
   z-index: 2;
@@ -148,7 +138,12 @@ input::placeholder { color: var(--soft); opacity: 1; }
   border-radius: 0.375rem;
 }
 #options li { padding: 0.625rem 0.75rem; cursor: pointer; }
+#options small, .board small { font-size: 0.8125rem; }
+#options small { display: block; line-height: 1.2; }
+.board small { font-weight: 400; }
 #options li[aria-selected="true"], #options li:hover { background: var(--paint); color: var(--ink); }
+form .hard { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; cursor: pointer; }
+.hard input { flex: none; width: 1.5rem; height: 1.5rem; min-height: 0; accent-color: var(--board); }
 #message { min-height: 1.5rem; padding: 0.25rem 0; color: var(--error); }
 /* Room to scroll the box above a phone keyboard. */
 body.typing .ground { padding-bottom: 70vh; }

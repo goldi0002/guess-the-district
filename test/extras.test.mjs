@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newSave, newStats, restore, addGuess, summary, practicePick, nearest } from '../js/logic.js';
 import { DISTRICTS } from '../js/data.js';
-import { terrainFor, sceneSvg } from '../js/scenes.js';
+import { TERRAINS, terrainFor, timeOfDay, paintScene } from '../js/scenes.js';
 
 const ids = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
 const play = (save, guesses, answer) => guesses.reduce((s, g) => addGuess(s, g, answer), save);
@@ -52,6 +52,21 @@ test('nearest lists other districts in order of distance', () => {
   assert.ok(list[0].km <= list[1].km && list[1].km <= list[2].km);
 });
 
-test('every state has a scene', () => {
-  for (const state of new Set(DISTRICTS.map((d) => d.state))) assert.match(sceneSvg(terrainFor(state)), /^<svg[^]*<\/svg>$/);
+test('the light follows the clock in India', () => {
+  const at = (t) => timeOfDay(Date.parse(`2027-01-10T${t}:00+05:30`));
+  assert.deepEqual(['04:59', '05:00', '06:59', '07:00', '16:59', '17:00', '18:59', '19:00', '00:00'].map(at),
+    ['night', 'dawn', 'dawn', 'day', 'day', 'dusk', 'dusk', 'night', 'night']);
+});
+
+test('every state has a scene, and every scene paints with real numbers', () => {
+  for (const d of DISTRICTS) assert.ok(TERRAINS.includes(terrainFor(d.state)));
+  let calls = 0;
+  const check = (name) => (...args) => {
+    calls += 1;
+    for (const a of args) assert.ok(typeof a === 'string' ? !a.includes('NaN') : Number.isFinite(a), `${name}(${args})`);
+    return { addColorStop: check('addColorStop') };
+  };
+  const ctx = new Proxy({}, { get: (_, name) => check(name), set: (_, name, v) => { assert.ok(!String(v).includes('NaN'), name); return true; } });
+  for (const terrain of TERRAINS) for (const time of ['dawn', 'day', 'dusk', 'night']) paintScene(ctx, { width: 320, height: 300, roadY: 256, stoneWidth: 218, terrain, time });
+  assert.ok(calls > 10000);
 });

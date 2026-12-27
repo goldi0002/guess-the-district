@@ -1,8 +1,8 @@
 // Small local server for playing and testing. Not needed once the site is online.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml' };
-const FILES = new Set(['index.html', 'css/style.css', 'js/app.js', 'js/logic.js', 'js/data.js', 'js/scenes.js', 'icon.svg']);
+const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', jpg: 'image/jpeg' };
+const FILES = new Set(['index.html', 'css/style.css', 'js/app.js', 'js/logic.js', 'js/data.js', 'js/scenes.js', 'icon.svg', 'preview.jpg']);
 const port = Number(process.env.PORT) || 4173;
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';

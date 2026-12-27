@@ -5,18 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guess the District</title>
   <meta name="description" content="A new Indian district to find every day. Six tries, with distance and direction after each guess.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Guess the District">
   <meta property="og:title" content="Guess the District">
   <meta property="og:description" content="A new Indian district to find every day, in six tries.">
+  <meta property="og:url" content="https://goldi0002.github.io/guess-the-district/">
+  <meta property="og:image" content="https://goldi0002.github.io/guess-the-district/preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A kilometre stone with a question mark beside a road, with snowy mountains behind it.">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#bfe0ea" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#16243f" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/app.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=8a12dde7">
+  <!-- npm run stamp adds ?v= codes, so an update never mixes old and new files. -->
+  <script type="importmap">{"imports":{"./js/data.js":"./js/data.js?v=30955696","./js/logic.js":"./js/logic.js?v=cd4e1f0c","./js/scenes.js":"./js/scenes.js?v=f206cb3e"}}</script>
+  <script type="module" src="js/app.js?v=56ce7a27"></script>
 </head>
 <body>
   <main>
     <div class="view">
-      <div id="scenery" class="scenery" aria-hidden="true"></div>
+      <canvas id="scenery" aria-hidden="true"></canvas>
       <div class="column">
         <header>
           <h1>Guess the District</h1>
@@ -57,6 +68,7 @@
           <button type="submit" class="main">Guess</button>
         </div>
         <p id="message" role="alert"></p>
+        <label class="hard" id="hard-row"><input type="checkbox" id="hard"> Hard mode: hide the state for three guesses</label>
       </form>
 
       <section id="result" hidden>
@@ -90,6 +102,7 @@
     <p>After each guess, a green board shows how far away the answer is and which way to go.</p>
     <div class="board" id="example"></div>
     <p>Here the answer is 140 km north-west of East Singhbhum. More yellow blocks mean you are closer.</p>
+    <p>In hard mode the state stays hidden for three guesses, and you can guess any district in India. Choose it before your first guess.</p>
     <p>A new district arrives at midnight India time. Practice games are unlimited and never change your streak.</p>
     <p>Distances run between one central point in each district. A few newer districts are not in the list yet.</p>
     <form method="dialog"><button class="main">Close</button></form>
