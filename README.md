@@ -2,6 +2,7 @@
 
 A daily web game about India's districts. Everyone gets the same mystery district, and it changes at
 midnight India time. You get the state as a hint, six tries, and a distance and direction after each guess.
+Practice mode gives unlimited extra games, and stats are kept in the browser.
 
 It is a static site: plain HTML, CSS and JavaScript, with no server, login or build step.
 
@@ -16,6 +17,7 @@ You need [Node.js](https://nodejs.org/) 22 or newer. There is nothing to install
 
 - `index.html`, `css/`, `js/`, `icon.svg`: the site
 - `js/logic.js`: distance, direction, daily pick, streak and share text
+- `js/scenes.js`: the drawn scenery behind the stone
 - `data/`: source data, spelling corrections and the daily order
 - `scripts/build-data.mjs`: rebuilds `js/data.js` and `DATA_REPORT.md` with `npm run build-data`
 

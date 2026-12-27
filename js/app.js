@@ -1,108 +1,196 @@
 import { DISTRICTS, ORDER } from './data.js';
+import { terrainFor, sceneSvg } from './scenes.js';
 import {
-  MAX_GUESSES, DIRECTIONS, distanceKm, directionIndex, dayNumber, dailyId, msToNextDay, normalise,
-  search, restore, addGuess, status, currentStreak, shareText,
+  MAX_GUESSES, DIRECTIONS, distanceKm, directionIndex, dayNumber, dailyId, msToNextDay, normalise, closeness,
+  search, restore, newSave, addGuess, status, currentStreak, shareText, summary, practicePick, nearest,
 } from './logic.js';
 
-const KEY = 'guess-the-district';
+const DAILY_KEY = 'guess-the-district', PRACTICE_KEY = 'guess-the-district-practice';
 const $ = (id) => document.getElementById(id);
 const input = $('guess'), options = $('options');
 const byId = new Map(DISTRICTS.map((d) => [d.id, d]));
-
 const day = dayNumber(Date.now());
-const answer = byId.get(dailyId(ORDER, day));
-const inState = DISTRICTS.filter((d) => d.state === answer.state);
+const dailyAnswer = byId.get(dailyId(ORDER, day));
+const listFor = (state) => DISTRICTS.filter((d) => d.state === state);
 
-function load() {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { /* storage blocked or damaged */ }
-  return restore(saved, day, new Set(inState.map((d) => d.id)), answer.id);
+function read(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } // storage blocked or damaged
 }
-let save = load();
-let shown = [], active = -1;
+function write(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+}
+function el(tag, className = '', text = '') {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+// Each game is { answer, save }. Practice also keeps the state the player picked.
+const loadDaily = () => restore(read(DAILY_KEY), day, new Set(listFor(dailyAnswer.state).map((d) => d.id)), dailyAnswer.id);
+const daily = { answer: dailyAnswer, save: loadDaily() };
+const practice = { filter: '', answer: null, save: null };
+
+function newRound() {
+  practice.answer = practicePick(DISTRICTS, { state: practice.filter, avoid: [dailyAnswer.id, practice.answer?.id] });
+  practice.save = newSave(0);
+  savePractice();
+}
+const savePractice = () => write(PRACTICE_KEY, { filter: practice.filter, answer: practice.answer.id, save: practice.save });
+function loadPractice() {
+  const saved = read(PRACTICE_KEY);
+  if (DISTRICTS.some((d) => d.state === saved?.filter)) practice.filter = saved.filter;
+  practice.answer = byId.get(saved?.answer) || null;
+  // Never show today's answer in practice, even if it was left over from an earlier day.
+  if (!practice.answer || practice.answer === dailyAnswer) return newRound();
+  practice.save = restore(saved.save, 0, new Set(listFor(practice.answer.state).map((d) => d.id)), practice.answer.id);
+}
+
+let game = daily, inState = [], shown = [], active = -1;
 
 const kmText = (km) => (km < 1 ? 'under 1 km' : `${Math.round(km).toLocaleString('en-IN')} km`);
-const clue = (d) => ({ km: kmText(distanceKm(d, answer)), dir: directionIndex(d, answer) });
+const clue = (from, answer) => {
+  const km = distanceKm(from, answer);
+  return { km: kmText(km), dir: directionIndex(from, answer), near: closeness(km) };
+};
 
 function arrow(dir) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('class', 'arrow');
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', DIRECTIONS[dir].name);
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   path.setAttribute('d', 'M12 21V4M5 11l7-7 7 7');
   path.setAttribute('transform', `rotate(${dir * 45} 12 12)`);
   svg.append(path);
   return svg;
 }
 
-function render() {
-  const guesses = save.guesses.map((id) => byId.get(id));
-  const state = status(save, answer.id);
-  const over = state !== 'playing';
-  const left = MAX_GUESSES - guesses.length;
-  const streak = currentStreak(save, day);
+function board(node, district, answer) {
+  node.className = 'board';
+  if (district === answer) {
+    node.classList.add('correct');
+    node.replaceChildren(el('span', 'name', district.name), el('span', 'km', 'Correct'));
+    return node;
+  }
+  const c = clue(district, answer);
+  const blocks = el('span', 'blocks');
+  blocks.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 5; i++) blocks.append(el('span', i < c.near ? 'full' : ''));
+  node.replaceChildren(el('span', 'name', district.name), blocks, el('span', 'km', c.km), arrow(c.dir));
+  return node;
+}
 
+function render({ fresh = false } = {}) {
+  const { answer, save } = game;
+  const isDaily = game === daily;
+  const guesses = save.guesses.map((id) => byId.get(id));
+  const state = status(save, answer.id), over = state !== 'playing';
+  const left = MAX_GUESSES - guesses.length;
+  const streak = currentStreak(daily.save, day);
+
+  $('mode-daily').setAttribute('aria-pressed', String(isDaily));
+  $('mode-practice').setAttribute('aria-pressed', String(!isDaily));
   $('streak').textContent = streak ? `Streak: ${streak} ${streak === 1 ? 'day' : 'days'}` : '';
+  $('picker').hidden = isDaily;
   $('state').textContent = answer.state;
+  const terrain = terrainFor(answer.state);
+  if ($('scenery').dataset.terrain !== terrain) {
+    $('scenery').dataset.terrain = terrain;
+    $('scenery').innerHTML = sceneSvg(terrain);
+  }
+
   const main = $('stone-main');
   main.className = 'stone-main';
   if (over) {
     main.textContent = answer.name;
     main.classList.add(answer.name.length > 16 ? 'long' : 'name');
-    $('stone-note').textContent = state === 'won' ? `Found in ${guesses.length} of ${MAX_GUESSES}` : 'Out of tries. This was the answer.';
+    $('stone-note').textContent = state === 'won' ? `Found in ${guesses.length} of ${MAX_GUESSES}` : 'This was the answer';
   } else {
     main.textContent = '?';
-    $('stone-note').textContent = guesses.length ? `${left} ${left === 1 ? 'try' : 'tries'} left` : 'Find this district in six tries';
+    $('stone-note').textContent = guesses.length ? `${left} ${left === 1 ? 'try' : 'tries'} left` : 'Find it in six tries';
   }
+  $('road').replaceChildren(...Array.from({ length: MAX_GUESSES }, (_, i) => (
+    el('span', i >= guesses.length ? '' : guesses[i] === answer ? 'won' : 'used'))));
 
-  $('guesses').replaceChildren(...guesses.map((d) => {
-    const li = document.createElement('li');
-    const name = document.createElement('span'), km = document.createElement('span');
-    name.textContent = d.name;
-    km.className = 'km';
-    li.append(name, km);
-    if (d.id === answer.id) {
-      li.className = 'correct';
-      km.textContent = 'Correct';
-    } else {
-      const c = clue(d);
-      km.textContent = c.km;
-      li.append(arrow(c.dir));
-    }
-    return li;
-  }).reverse());
+  const boards = guesses.map((d) => board(el('li'), d, answer));
+  if (fresh) boards.at(-1).classList.add('new');
+  $('guesses').replaceChildren(...boards.reverse());
 
   $('form').hidden = over;
   $('result').hidden = !over;
-  if (over) tick();
+  $('share').hidden = !isDaily;
+  $('next-round').hidden = isDaily;
+  $('next').hidden = !isDaily;
+  $('about').hidden = !over;
+  if (over) {
+    $('nearby').replaceChildren(...nearest(DISTRICTS, answer).map(({ district: d, km }) => {
+      const li = el('li');
+      li.append(el('span', '', d.state === answer.state ? d.name : `${d.name}, ${d.state}`), el('span', '', kmText(km)));
+      return li;
+    }));
+    $('wiki').textContent = `Look up ${answer.name} on Wikipedia`;
+    $('wiki').href = `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(`${answer.name} district ${answer.state}`)}`;
+    if (isDaily) tick();
+  }
 }
 
+function setMode(mode) {
+  game = mode === 'practice' ? practice : daily;
+  if (game === practice && !practice.answer) loadPractice();
+  $('practice-state').value = practice.filter;
+  history.replaceState(null, '', mode === 'practice' ? '#practice' : location.pathname + location.search);
+  startRound();
+}
+function startRound() {
+  inState = listFor(game.answer.state);
+  input.value = '';
+  for (const id of ['message', 'share-status', 'live']) $(id).textContent = '';
+  $('share-text').hidden = true;
+  $('stone').classList.remove('arrived');
+  closeOptions();
+  render();
+}
+
+function celebrate() {
+  $('stone').classList.add('arrived');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const view = document.querySelector('.view'), petals = el('div');
+  for (let i = 0; i < 28; i++) {
+    const p = el('span', 'petal');
+    p.style.left = `${Math.random() * 100}%`;
+    p.style.animationDelay = `${Math.random() * 0.7}s`;
+    p.style.setProperty('--drift', `${Math.random() * 6 - 3}rem`);
+    p.style.setProperty('--spin', `${Math.random() * 900 - 450}deg`);
+    petals.append(p);
+  }
+  view.append(petals);
+  setTimeout(() => petals.remove(), 3300);
+}
+
+// Suggestion list
 function closeOptions() {
   options.hidden = true;
   active = -1;
   input.setAttribute('aria-expanded', 'false');
   input.removeAttribute('aria-activedescendant');
 }
-
 function openOptions() {
-  shown = search(inState.filter((d) => !save.guesses.includes(d.id)), input.value);
+  shown = search(inState.filter((d) => !game.save.guesses.includes(d.id)), input.value);
   active = -1;
   input.removeAttribute('aria-activedescendant');
   options.replaceChildren(...shown.map((d, i) => {
-    const li = document.createElement('li');
+    const li = el('li', '', d.name);
     li.id = `option-${i}`;
     li.setAttribute('role', 'option');
     li.setAttribute('aria-selected', 'false');
-    li.textContent = d.name;
     return li;
   }));
   options.scrollTop = 0;
   options.hidden = !shown.length;
   input.setAttribute('aria-expanded', String(shown.length > 0));
 }
-
 function highlight(i) {
   options.children[active]?.setAttribute('aria-selected', 'false');
   active = (i + shown.length) % shown.length;
@@ -111,13 +199,11 @@ function highlight(i) {
   li.scrollIntoView({ block: 'nearest' });
   input.setAttribute('aria-activedescendant', li.id);
 }
-
 function choose(d) {
   input.value = d.name;
   $('message').textContent = '';
   closeOptions();
 }
-
 /** The district typed in full, by its name or a spelling only one district uses. */
 function typed() {
   const q = normalise(input.value);
@@ -160,39 +246,44 @@ options.addEventListener('click', (e) => {
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
   if (dayNumber(Date.now()) !== day) return location.reload();
-  save = load().guesses.length > save.guesses.length ? load() : save; // another tab may have played
+  if (game === daily) {
+    const stored = loadDaily(); // another tab may have played
+    if (stored.guesses.length > daily.save.guesses.length) daily.save = stored;
+  }
+  const { answer } = game;
+  if (status(game.save, answer.id) !== 'playing') return render();
   const d = typed();
   let problem = '';
   if (!input.value.trim()) problem = 'Type a district name first.';
   else if (!d) problem = `Pick a district in ${answer.state} from the list.`;
-  else if (save.guesses.includes(d.id)) problem = `You already tried ${d.name}.`;
+  else if (game.save.guesses.includes(d.id)) problem = `You already tried ${d.name}.`;
   $('message').textContent = problem;
   if (problem) return render();
 
-  save = addGuess(save, d.id, answer.id);
-  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {
-    $('message').textContent = 'Your browser is blocking storage, so a refresh will reset this game.';
-  }
+  game.save = addGuess(game.save, d.id, answer.id);
+  const stored = game === daily ? write(DAILY_KEY, daily.save) : savePractice();
+  if (!stored) $('message').textContent = 'Your browser is blocking storage, so a refresh will reset this game.';
   input.value = '';
   closeOptions();
   input.blur();
-  render();
-  const state = status(save, answer.id);
+  render({ fresh: true });
+  scrollTo({ top: 0 });
+  const state = status(game.save, answer.id);
   if (state === 'playing') {
-    const c = clue(d);
+    const c = clue(d, answer);
     $('live').textContent = `${d.name}: the answer is ${c.km} ${DIRECTIONS[c.dir].name}. ${$('stone-note').textContent}.`;
   } else {
     $('live').textContent = `${state === 'won' ? 'Correct' : 'Out of tries'}. The answer is ${answer.name}.`;
-    $('share').focus({ preventScroll: true });
+    $(game === daily ? 'share' : 'next-round').focus({ preventScroll: true });
+    if (state === 'won') celebrate();
   }
-  scrollTo({ top: 0 });
 });
 
 $('share').addEventListener('click', async () => {
   const local = !/^https?:$/.test(location.protocol) || ['localhost', '127.0.0.1'].includes(location.hostname);
   const text = shareText({
-    day, state: answer.state, answer, guesses: save.guesses.map((id) => byId.get(id)),
-    streak: currentStreak(save, day), url: local ? '' : location.origin + location.pathname,
+    day, state: dailyAnswer.state, answer: dailyAnswer, guesses: daily.save.guesses.map((id) => byId.get(id)),
+    streak: currentStreak(daily.save, day), url: local ? '' : location.origin + location.pathname,
   });
   try {
     await navigator.clipboard.writeText(text);
@@ -207,15 +298,53 @@ $('share').addEventListener('click', async () => {
   }
 });
 
+// Practice
+for (const state of [...new Set(DISTRICTS.map((d) => d.state))]) $('practice-state').append(new Option(state, state));
+$('practice-state').addEventListener('change', (e) => {
+  practice.filter = e.target.value;
+  newRound();
+  startRound();
+});
+$('next-round').addEventListener('click', () => { newRound(); startRound(); scrollTo({ top: 0 }); });
+$('mode-daily').addEventListener('click', () => setMode('daily'));
+$('mode-practice').addEventListener('click', () => setMode('practice'));
+
+// Help and stats
+const singhbhum = DISTRICTS.find((d) => d.state === 'Jharkhand' && d.name === 'East Singhbhum');
+board($('example'), singhbhum, DISTRICTS.find((d) => d.state === 'Jharkhand' && d.name === 'Ranchi'));
+function showStats() {
+  const { stats } = daily.save, s = summary(stats);
+  $('totals').replaceChildren(...[['Played', s.played], ['Won', `${s.percent}%`], ['Streak', currentStreak(daily.save, day)], ['Best streak', stats.best]]
+    .map(([label, value]) => { const div = el('div'); div.append(el('dt', '', label), el('dd', '', value)); return div; }));
+  const rows = [...stats.wins.map((n, i) => [`${i + 1} ${i ? 'tries' : 'try'}`, n]), ['Missed', stats.losses]];
+  const most = Math.max(1, ...rows.map((r) => r[1]));
+  $('spread').replaceChildren(...rows.map(([label, n]) => {
+    const li = el('li'), track = el('span'), bar = el('div', 'bar', n);
+    bar.style.width = `${(n / most) * 100}%`;
+    track.append(bar);
+    li.append(el('span', '', label), track);
+    return li;
+  }));
+  $('stats').showModal();
+}
+$('open-stats').addEventListener('click', showStats);
+$('open-help').addEventListener('click', () => $('help').showModal());
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.addEventListener('click', (e) => { // a click on the dark area outside closes it
+    const r = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  });
+}
+
 function tick() {
   const mins = Math.ceil(msToNextDay(Date.now()) / 60000);
   $('next').textContent = `Next district in ${Math.floor(mins / 60)} h ${mins % 60} min`;
 }
 function checkDay() {
   if (dayNumber(Date.now()) !== day) location.reload();
-  else if (status(save, answer.id) !== 'playing') tick();
+  else if (game === daily && status(daily.save, dailyAnswer.id) !== 'playing') tick();
 }
 setInterval(checkDay, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDay(); });
 
-render();
+setMode(location.hash === '#practice' ? 'practice' : 'daily');

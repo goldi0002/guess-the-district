@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml' };
-const FILES = new Set(['index.html', 'css/style.css', 'js/app.js', 'js/logic.js', 'js/data.js', 'icon.svg']);
+const FILES = new Set(['index.html', 'css/style.css', 'js/app.js', 'js/logic.js', 'js/data.js', 'js/scenes.js', 'icon.svg']);
 const port = Number(process.env.PORT) || 4173;
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';

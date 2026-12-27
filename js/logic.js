@@ -58,7 +58,25 @@ export function search(districts, text) {
   return districts.map((d) => [rank(d), d]).filter((x) => x[0] < 3).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 }
 
-export const newSave = (day) => ({ day, guesses: [], streak: 0, lastWin: null });
+/** wins[0] counts games won on the first try, wins[5] on the sixth. */
+export const newStats = () => ({ wins: Array(MAX_GUESSES).fill(0), losses: 0, best: 0 });
+export const newSave = (day) => ({ day, guesses: [], streak: 0, lastWin: null, stats: newStats() });
+
+const isCount = (n) => Number.isInteger(n) && n >= 0;
+const validStats = (t) => Boolean(t) && Array.isArray(t.wins) && t.wins.length === MAX_GUESSES
+  && t.wins.every(isCount) && isCount(t.losses) && isCount(t.best);
+
+function countGame(stats, result, tries, streak) {
+  const wins = [...stats.wins];
+  if (result === 'won') wins[tries - 1] += 1;
+  return { wins, losses: stats.losses + (result === 'lost' ? 1 : 0), best: Math.max(stats.best, streak) };
+}
+
+export function summary(stats) {
+  const won = stats.wins.reduce((a, b) => a + b, 0);
+  const played = won + stats.losses;
+  return { played, won, percent: played ? Math.round((won / played) * 100) : 0 };
+}
 
 /** Makes stored data safe to use, and clears the guesses when the day has changed. */
 export function restore(saved, day, validIds, answerId) {
@@ -73,6 +91,14 @@ export function restore(saved, day, validIds, answerId) {
       if (s.guesses.length === MAX_GUESSES || s.guesses.at(-1) === answerId) break;
       if (validIds.has(id) && !s.guesses.includes(id)) s.guesses.push(id);
     }
+  }
+  if (validStats(saved.stats)) {
+    s.stats = { wins: [...saved.stats.wins], losses: saved.stats.losses, best: saved.stats.best };
+  } else {
+    // Saved before stats existed: keep the streak, and count today's game if it is finished.
+    s.stats.best = s.streak;
+    const result = status(s, answerId);
+    if (result !== 'playing') s.stats = countGame(s.stats, result, s.guesses.length, s.streak);
   }
   return s;
 }
@@ -94,6 +120,7 @@ export function addGuess(save, id, answerId) {
     next.streak = 0;
     next.lastWin = null;
   }
+  if (result !== 'playing') next.stats = countGame(save.stats, result, next.guesses.length, next.streak);
   return next;
 }
 
@@ -115,4 +142,16 @@ export function shareText({ day, state, guesses, answer, streak, url }) {
   if (streak > 1) out.push(`🔥 ${streak} days in a row`);
   if (url) out.push(url);
   return out.join('\n');
+}
+
+/** A random district for practice, in one state or any, skipping ids in avoid. */
+export function practicePick(districts, { state = '', avoid = [], random = Math.random } = {}) {
+  const pool = districts.filter((d) => (!state || d.state === state) && !avoid.includes(d.id));
+  return pool[Math.floor(random() * pool.length)];
+}
+
+/** The closest other districts, nearest first. */
+export function nearest(districts, to, count = 3) {
+  return districts.filter((d) => d.id !== to.id).map((d) => ({ district: d, km: distanceKm(d, to) }))
+    .sort((a, b) => a.km - b.km).slice(0, count);
 }
