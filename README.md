@@ -1,58 +1,64 @@
 # Guess the District
 
-A daily web game about India's districts. Everyone gets the same mystery district, and it changes at
-midnight India time. You get the state as a hint, six tries, and a distance and direction after each guess.
-In hard mode the state is hidden for three guesses. Practice mode gives unlimited extra games. After a game,
-a dot picture shows where the district is, and every district found joins a collection. The game can be played in
-English or Hindi. Everything is saved in the browser.
+A daily web game about India's districts, in English and Hindi. Everyone gets the same mystery district, and a
+new one arrives at midnight India time.
 
-It is a static site: plain HTML, CSS and JavaScript, with no login. It needs no server, apart from an
-optional counter for everyone's daily results.
+**[Play today's district](https://goldi0002.github.io/guess-the-district/)**
 
-## Run it
+[![A kilometre stone with a question mark beside a road, and a green sign that says Guess the District](preview.jpg)](https://goldi0002.github.io/guess-the-district/)
 
-You need [Node.js](https://nodejs.org/) 22 or newer. There is nothing to install.
+[![Tests](https://github.com/goldi0002/guess-the-district/actions/workflows/test.yml/badge.svg)](https://github.com/goldi0002/guess-the-district/actions/workflows/test.yml)
+
+## How to play
+
+1. The kilometre stone shows the state. Type a district you think it could be.
+2. Each guess shows how far away the answer is and which way to go.
+3. Find it in six tries, then share your result. The share text never names the district.
+
+| Playing | After a game | Your collection, in Hindi |
+| --- | --- | --- |
+| ![Three guesses in Himachal Pradesh, each with a distance and an arrow](docs/playing.png) | ![A picture with dots for the state's districts and the path of the guesses, with facts below](docs/finished.png) | ![A list of states in Hindi, with how many districts were found in each](docs/collection.png) |
+
+## What's in it
+
+- 770 districts across 29 states and union territories, each with at least seven districts
+- Hard mode, which hides the state for three guesses
+- Unlimited practice, from any state
+- A collection of every district you find
+- Scenery that changes with the state and the time of day in India
+- Offline play, and an icon on your home screen
+- No login and no ads. Your streak and collection stay in your browser
+
+When you finish a daily game, your guesses are added to anonymous totals, so everyone can see how the day went.
+[What the counter stores](server/README.md#what-is-stored)
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org/) 22.13 or newer. There is nothing to install.
 
     npm start     # play at http://localhost:4173
     npm test      # run the tests
 
-Offline play is off on localhost, so it can't hide your edits. To try it, open http://localhost:4173/?offline.
+The game is plain HTML, CSS and JavaScript, with no framework and no build step. The counter is a small
+[Cloudflare Worker](server/README.md), and the game works without it.
 
-## Files
+## Help improve it
 
-- `index.html`, `css/`, `js/`, `icon.svg`: the site
-- `js/logic.js`: distance, direction, daily pick, streak and share text
-- `js/app.js`: the page itself: guesses, buttons, saving, language
-- `js/text.js`: every word on the main screens, in English and Hindi
-- `js/reveal.js`, `js/collection.js`: the dot picture and the "Your India" collection, each with its own words and CSS file
-- `js/facts.js`, `js/names-hi.js`: facts and Hindi names, from Wikidata. `npm run build-extra` rebuilds them
-  and `EXTRA_DATA_REPORT.md`; run it after `build-data`. `scripts/fetch-extra.mjs` downloads fresh data
-- `js/counter.js`, `server/`: the optional counter behind "How everyone did". See [server/README.md](server/README.md)
-- `js/scenes.js`: paints the scenery behind the stone, lit by the time of day in India
-- `sw.js`: keeps a copy of the game for playing offline
-- `manifest.webmanifest`, `icons/`: name and icons for the home-screen app
-- `preview.jpg`: the picture shown when the link is shared, drawn by `scripts/preview.html`
-- `data/`: source data, spelling corrections, extra search names and the daily order
-- `scripts/build-data.mjs`: rebuilds `js/data.js` and `DATA_REPORT.md` with `npm run build-data`
-
-Do not edit or delete `data/daily-order.json`. It fixes which district appears on which day. To add or
-retire a district, change `data/new-districts.json` and run `npm run build-data`. It leaves the next 30 days
-as they are and places new districts after that.
-
-From day 32 on, no state comes up twice within a week. `npm run spread-order` made that order, and `build-data` keeps to it.
-
-After changing any Hindi text, run `npm run hindi-review`. It lists all of it beside the English in
-`HINDI_REVIEW.md`, for a Hindi reader to check.
-
-## Before you upload a change
-
-Run `npm run stamp`, then `npm test`. Stamping updates the `?v=` codes in `index.html` and `sw.js`, so browsers
-never mix old and new files. A test fails if you forget.
+Found a wrong district, a spelling mistake or Hindi that sounds odd?
+[Open an issue](https://github.com/goldi0002/guess-the-district/issues/new). To change the code or data, read
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Data credits
 
 District names and coordinates come from [GeoNames](https://www.geonames.org/), licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data was filtered and some names were
-edited. [Wikidata](https://www.wikidata.org/) (CC0) was used to check spellings and for
-three Delhi locations. See
-[DATA_REPORT.md](DATA_REPORT.md) for the date, checks, changes and limits.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data was filtered and some names were edited.
+[Wikidata](https://www.wikidata.org/) (CC0) was used to check spellings, for three Delhi locations, and for the
+facts and Hindi names.
+
+[DATA_REPORT.md](DATA_REPORT.md) and [EXTRA_DATA_REPORT.md](EXTRA_DATA_REPORT.md) list the dates, checks,
+changes and limits. Doubtful facts are left out, not guessed.
+
+## Rights
+
+Copyright © 2026 goldi0002. All rights reserved. You're welcome to read the code and suggest changes, but please
+ask before reusing it elsewhere. The GeoNames and Wikidata data keep their own licences, given above.
