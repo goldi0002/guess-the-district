@@ -1,0 +1,107 @@
+/* The look comes from Indian roads: a painted kilometre stone and green direction boards. */
+:root {
+  color-scheme: light;
+  --sky: #d5e4ea;
+  --ink: #17302a;
+  --paint: #f7bd00;
+  --lime: #fdfefb;
+  --board: #0b6245;
+  --verge: #a9b98a;
+  --error: #9c1f1f;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  min-height: 100vh;
+  background: var(--sky);
+  color: var(--ink);
+  font: 1.0625rem/1.45 "DIN Alternate", Bahnschrift, Roboto, "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 28rem; margin: 0 auto; padding: 0.875rem 1rem 2rem; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+h1 { font-size: 1.375rem; line-height: 1.2; }
+
+/* Kilometre stone */
+.stone {
+  width: min(15rem, 72vw);
+  margin: 1.125rem auto 0;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 7.5rem 7.5rem 0 0;
+  overflow: hidden;
+  background: var(--lime);
+  text-align: center;
+}
+.stone-cap {
+  display: grid;
+  place-items: center;
+  min-height: 6rem;
+  padding: 1.75rem 1.75rem 0.5rem;
+  background: var(--paint);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.stone-face { display: grid; align-content: center; min-height: 7.5rem; padding: 0.75rem; border-top: 3px solid var(--ink); }
+.stone-main { font-size: 3.25rem; font-weight: 700; line-height: 1.05; overflow-wrap: break-word; }
+.stone-main.name { font-size: 1.75rem; }
+.stone-main.long { font-size: 1.25rem; }
+
+form, #result { border-top: 6px solid var(--verge); padding-top: 0.875rem; }
+label { display: block; margin-bottom: 0.25rem; }
+.entry { display: flex; gap: 0.5rem; }
+.combo { position: relative; flex: 1; min-width: 0; }
+input, button { min-height: 3rem; border: 2px solid var(--ink); border-radius: 0.375rem; font: inherit; color: inherit; }
+input { width: 100%; padding: 0 0.75rem; background: var(--lime); }
+input::placeholder { color: #566b65; }
+button { padding: 0 1.25rem; background: var(--paint); font-weight: 700; cursor: pointer; touch-action: manipulation; }
+button:active { transform: translateY(1px); }
+:focus-visible { outline: 3px solid #1553b5; outline-offset: 2px; }
+
+#options {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 0.25rem) 0 auto;
+  max-height: 14rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  list-style: none;
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  border-radius: 0.375rem;
+}
+#options li { padding: 0.625rem 0.75rem; cursor: pointer; }
+#options li[aria-selected="true"], #options li:hover { background: var(--paint); }
+#message { min-height: 1.5rem; padding-top: 0.25rem; color: var(--error); }
+/* Room to scroll the box above a phone keyboard. */
+body.typing main { padding-bottom: 70vh; }
+
+#result { text-align: center; padding-bottom: 1rem; }
+#share { width: 100%; }
+#share-text { width: 100%; margin-top: 0.5rem; padding: 0.5rem; font: inherit; }
+#share-status:not(:empty) { margin-top: 0.5rem; }
+#next { margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
+
+/* Direction boards */
+#guesses { display: grid; gap: 0.375rem; padding: 0; list-style: none; }
+#guesses li {
+  display: grid;
+  grid-template-columns: 1fr auto 2rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--board);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+#guesses li.correct { background: var(--paint); color: var(--ink); font-weight: 700; }
+#guesses .km { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.arrow { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 3; }
+
+footer { margin-top: 2rem; font-size: 0.875rem; }
+footer p + p { margin-top: 0.375rem; }
+a { color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

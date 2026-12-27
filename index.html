@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guess the District</title>
+  <meta name="description" content="A new Indian district to find every day. Six tries, with distance and direction after each guess.">
+  <meta name="theme-color" content="#d5e4ea">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Guess the District</h1>
+      <p id="streak"></p>
+    </header>
+
+    <section class="stone" id="stone" aria-label="Today's district">
+      <p class="stone-cap" id="state"></p>
+      <div class="stone-face">
+        <p class="stone-main" id="stone-main">?</p>
+        <p class="stone-note" id="stone-note"></p>
+      </div>
+    </section>
+
+    <form id="form" autocomplete="off" novalidate>
+      <label for="guess" id="guess-label">Your guess</label>
+      <div class="entry">
+        <div class="combo">
+          <input id="guess" type="text" role="combobox" aria-expanded="false" aria-controls="options"
+            aria-autocomplete="list" aria-describedby="message" autocapitalize="words" autocorrect="off"
+            spellcheck="false" enterkeyhint="go" placeholder="Type a district">
+          <ul id="options" role="listbox" aria-label="Districts" hidden></ul>
+        </div>
+        <button type="submit">Guess</button>
+      </div>
+      <p id="message" role="alert"></p>
+    </form>
+
+    <section id="result" hidden>
+      <button type="button" id="share">Share result</button>
+      <p id="share-status" role="status"></p>
+      <textarea id="share-text" readonly rows="9" aria-label="Your result to copy" hidden></textarea>
+      <p id="next"></p>
+    </section>
+
+    <p id="live" class="sr-only" role="status"></p>
+    <ol id="guesses" aria-label="Your guesses"></ol>
+    <noscript><p>This game needs JavaScript to run.</p></noscript>
+
+    <footer>
+      <p>Distances run between one central point in each district. A few newer districts are not in the list yet.</p>
+      <p>District data from <a href="https://www.geonames.org/">GeoNames</a>, licensed under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with some names edited.</p>
+    </footer>
+  </main>
+</body>
+</html>
