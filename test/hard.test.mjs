@@ -37,7 +37,7 @@ test('typos still find the district, but only when nothing matches directly', ()
 test('old names and main cities find their district', () => {
   for (const [state, typed, want] of [['Kerala', 'Calicut', 'Kozhikode'], ['Kerala', 'Kochi', 'Ernakulam'], ['Tamil Nadu', 'Madras', 'Chennai'],
     ['Uttar Pradesh', 'Noida', 'Gautam Buddh Nagar'], ['Karnataka', 'Bengaluru Rural', 'Bengaluru North'], ['Karnataka', 'Ramanagara', 'Bengaluru South'],
-    ['Maharashtra', 'Sambhajinagar', 'Aurangabad'], ['Andhra Pradesh', 'Kadapa', 'YSR Kadapa']]) {
+    ['Maharashtra', 'Sambhajinagar', 'Chhatrapati Sambhajinagar'], ['Maharashtra', 'Aurangabad', 'Chhatrapati Sambhajinagar'], ['Andhra Pradesh', 'Kadapa', 'YSR Kadapa']]) {
     assert.equal(search(inState(state), typed)[0]?.name, want, typed);
   }
 });

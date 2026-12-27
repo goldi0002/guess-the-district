@@ -63,7 +63,7 @@ test('every Hindi name starts a Wikidata label in the same state', () => {
 });
 
 test('a headquarters with an old spelling uses the name of its district', () => {
-  assert.equal(renamed.size, 12);
+  assert.equal(renamed.size, 13);
   for (const [id, { old, oldHindi }] of renamed) {
     const d = byId.get(id), { hq } = FACTS[id];
     assert.ok(d.aliases.includes(old), d.name);

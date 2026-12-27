@@ -30,7 +30,7 @@ To rebuild offline: `node scripts/build-extra.mjs`. To download fresh data first
 ## Limits
 
 - A boundary change that made no new district would not show up in these checks.
-- For 12 headquarters, Wikidata has an older spelling of the district's own name, such as Belgaum for Belagavi. They use the game's spelling: Gurugram, Haryana; Belagavi, Karnataka; Mysuru, Karnataka; Shivamogga, Karnataka; Tumakuru, Karnataka; Davanagere, Karnataka; Chikkaballapura, Karnataka; Koderma, Jharkhand; Rajouri, Jammu and Kashmir; Sundargarh, Odisha; Tiruvarur, Tamil Nadu; Maharajganj, Uttar Pradesh.
+- For 13 headquarters, Wikidata has an older spelling of the district's own name, such as Belgaum for Belagavi. They use the game's spelling: Chhatrapati Sambhajinagar, Maharashtra; Gurugram, Haryana; Belagavi, Karnataka; Mysuru, Karnataka; Shivamogga, Karnataka; Tumakuru, Karnataka; Davanagere, Karnataka; Chikkaballapura, Karnataka; Koderma, Jharkhand; Rajouri, Jammu and Kashmir; Sundargarh, Odisha; Tiruvarur, Tamil Nadu; Maharajganj, Uttar Pradesh.
 - The sound check is rough. It finds wrong names, not small spelling mistakes. A Hindi reader should look at the lists below.
 
 ## Hindi names for a person to check
@@ -97,7 +97,7 @@ Wikidata spells the district and its town differently, though the English name i
 - "दवाणगेरे" is a doubtful spelling (1): Davanagere (Karnataka)
 - "शिमोगा" is the old name, Shimoga (1): Shivamogga (Karnataka)
 - "तुमकुर" is the old name, Tumkur (1): Tumakuru (Karnataka)
-- "संभाजीनगर" fits the other name Chhatrapati Sambhajinagar better (1): Aurangabad (Maharashtra)
+- "संभाजीनगर" fits the other name Sambhajinagar better (1): Chhatrapati Sambhajinagar (Maharashtra)
 - "देवगड़" fits the other name Deogarh better (1): Debagarh (Odisha)
 - "सोनपुर" fits the other name Sonapur better (1): Subarnapur (Odisha)
 - "मोहाली" fits the other name Mohali better (1): Sahibzada Ajit Singh Nagar (Punjab)
@@ -160,7 +160,7 @@ Wikidata spells the district and its town differently, though the English name i
 - Alappuzha: आलप्पुष़ा does not sound alike (1): Alappuzha (Kerala)
 - Panna: पन्ना मध्य प्रदेश does not sound alike (1): Panna (Madhya Pradesh)
 - Sagar: सागर शहर does not sound alike (1): Sagar (Madhya Pradesh)
-- Aurangabad: संभाजीनगर does not sound alike (1): Aurangabad (Maharashtra)
+- Chhatrapati Sambhajinagar: संभाजीनगर is the old name, Aurangabad (1): Chhatrapati Sambhajinagar (Maharashtra)
 - Sindhudurg Nagari: ओरोस does not sound alike (1): Sindhudurg (Maharashtra)
 - Noklak: none on Wikidata (1): Noklak (Nagaland)
 - Tseminyu: none on Wikidata (1): Tseminyu (Nagaland)

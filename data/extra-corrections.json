@@ -44,6 +44,7 @@
   {"id":8533697,"name":"Nuapada, Odisha","why":"district label नुआपड़ा, town label नुआपाड़ा: the town label fits the English name better"}
  ],
  "useDistrictName": [
+  {"id":8131498,"name":"Chhatrapati Sambhajinagar, Maharashtra","old":"Aurangabad","oldHindi":"संभाजीनगर","why":"the town and the district are the same name, and Wikidata's town label Aurangabad is the old name; its Hindi label is a shortened form of the new one"},
   {"id":1270644,"name":"Gurugram, Haryana","old":"Gurgaon","why":"the town and the district are the same name, and Wikidata's town label Gurgaon is an older or different spelling"},
   {"id":1276534,"name":"Belagavi, Karnataka","old":"Belgaum","oldHindi":"बेलगाँव","why":"the town and the district are the same name, and Wikidata's town label Belgaum is an older or different spelling"},
   {"id":1262322,"name":"Mysuru, Karnataka","old":"Mysore","why":"the town and the district are the same name, and Wikidata's town label Mysore is an older or different spelling"},

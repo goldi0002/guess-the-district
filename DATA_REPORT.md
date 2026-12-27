@@ -171,6 +171,7 @@ Accents and the words "District" and "Division" were removed throughout. These s
 | Kerala | Pattanamtitta | Pathanamthitta | GeoNames alternate name |
 | Tamil Nadu | Tirunelveli Kattabo | Tirunelveli | GeoNames alternate name |
 | Punjab | Muktsar | Sri Muktsar Sahib | GeoNames alternate name |
+| Maharashtra | Aurangabad | Chhatrapati Sambhajinagar | Government list, https://igod.gov.in/sg/MH/E042/organizations |
 | Karnataka | Chikkaballapur | Chikkaballapura | GeoNames alternate name |
 | Karnataka | Chamrajnagar | Chamarajanagar | GeoNames alternate name |
 | Karnataka | Ramanagara | Bengaluru South | Wikidata Q427679 |

@@ -58,6 +58,8 @@ const used = rows.filter((d) => count[d.state] >= MIN_DISTRICTS);
 // Wikidata label that links to this GeoNames id, has a point within 60 km, or (when
 // Wikidata has no point) differs from the GeoNames spelling by at most two letters.
 const changes = [];
+// Names that neither GeoNames nor Wikidata has yet, taken from the government's own list of districts.
+const GOVERNMENT = new Map([['Maharashtra|Aurangabad', 'https://igod.gov.in/sg/MH/E042/organizations']]);
 const pending = new Map(Object.entries(corrections));
 for (const d of used) {
   d.name = tidy(d.raw);
@@ -71,6 +73,7 @@ for (const d of used) {
       || (!x.points.length && editDistance(key(d.name), key(to)) <= 2)));
     if (w) evidence = `Wikidata ${w.q}`;
   }
+  if (!evidence && GOVERNMENT.has(k)) evidence = `Government list, ${GOVERNMENT.get(k)}`;
   if (!evidence) { console.error(`NO EVIDENCE: ${k} -> ${to}`); process.exitCode = 1; continue; }
   changes.push({ state: d.state, from: d.name, to, evidence });
   d.oldName = d.name;
