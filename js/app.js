@@ -52,6 +52,9 @@ function loadPractice() {
   practice.save = restoreGame(saved.save, 0, practice.answer);
 }
 
+// Phones get their own share menu. On computers copying is quicker.
+const phoneShare = matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function';
+
 let game = daily, shown = [], active = -1;
 const knowsState = () => stateShown(game.save, game.answer.id);
 const pool = () => (knowsState() ? listFor(game.answer.state) : DISTRICTS);
@@ -133,6 +136,7 @@ function render({ fresh = false } = {}) {
   $('form').hidden = over;
   $('result').hidden = !over;
   $('share').hidden = !isDaily;
+  $('copy').hidden = !isDaily || !phoneShare;
   $('next-round').hidden = isDaily;
   $('next').hidden = !isDaily;
   $('about').hidden = !over;
@@ -308,12 +312,15 @@ $('form').addEventListener('submit', (e) => {
   }
 });
 
-$('share').addEventListener('click', async () => {
+function resultText() {
   const local = !/^https?:$/.test(location.protocol) || ['localhost', '127.0.0.1'].includes(location.hostname);
-  const text = shareText({
+  return shareText({
     day, state: dailyAnswer.state, answer: dailyAnswer, guesses: daily.save.guesses.map((id) => byId.get(id)),
     streak: currentStreak(daily.save, day), hard: daily.save.hard, url: local ? '' : location.origin + location.pathname,
   });
+}
+async function copyResult() {
+  const text = resultText();
   try {
     await navigator.clipboard.writeText(text);
     $('share-status').textContent = 'Copied. Paste it anywhere.';
@@ -324,6 +331,16 @@ $('share').addEventListener('click', async () => {
     box.focus();
     box.select();
     $('share-status').textContent = 'Your browser blocked copying. Copy the text below.';
+  }
+}
+$('copy').addEventListener('click', copyResult);
+$('share').addEventListener('click', async () => {
+  $('share-status').textContent = '';
+  if (!phoneShare) return copyResult();
+  try {
+    await navigator.share({ text: resultText() });
+  } catch (e) {
+    if (e.name !== 'AbortError') await copyResult(); // AbortError: the player closed the menu
   }
 });
 
@@ -372,6 +389,20 @@ for (const dialog of document.querySelectorAll('dialog')) {
     if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
   });
 }
+
+// Home-screen app. Only some browsers offer a button; the Help text covers the rest.
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => { installPrompt = e; $('install').hidden = false; });
+window.addEventListener('appinstalled', () => { $('install').hidden = true; });
+$('install').addEventListener('click', () => {
+  $('install').hidden = true; // each offer can be used only once
+  installPrompt.prompt();
+});
+$('install-tip').hidden = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+// Offline play. On a computer used for editing, saved files would hide changes, so there it needs ?offline.
+const editing = ['localhost', '127.0.0.1'].includes(location.hostname) && !new URLSearchParams(location.search).has('offline');
+if (!editing) navigator.serviceWorker?.register('sw.js').catch(() => {}); // the game works without it
 
 function tick() {
   const mins = Math.ceil(msToNextDay(Date.now()) / 60000);

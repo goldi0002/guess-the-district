@@ -13,11 +13,15 @@ You need [Node.js](https://nodejs.org/) 22 or newer. There is nothing to install
     npm start     # play at http://localhost:4173
     npm test      # run the tests
 
+Offline play is off on localhost, so it can't hide your edits. To try it, open http://localhost:4173/?offline.
+
 ## Files
 
 - `index.html`, `css/`, `js/`, `icon.svg`: the site
 - `js/logic.js`: distance, direction, daily pick, streak and share text
 - `js/scenes.js`: paints the scenery behind the stone, lit by the time of day in India
+- `sw.js`: keeps a copy of the game for playing offline
+- `manifest.webmanifest`, `icons/`: name and icons for the home-screen app
 - `preview.jpg`: the picture shown when the link is shared, drawn by `scripts/preview.html`
 - `data/`: source data, spelling corrections, extra search names and the daily order
 - `scripts/build-data.mjs`: rebuilds `js/data.js` and `DATA_REPORT.md` with `npm run build-data`
@@ -28,7 +32,7 @@ as they are and places new districts after that.
 
 ## Before you upload a change
 
-Run `npm run stamp`, then `npm test`. Stamping updates the `?v=` codes in `index.html`, so browsers
+Run `npm run stamp`, then `npm test`. Stamping updates the `?v=` codes in `index.html` and `sw.js`, so browsers
 never mix old and new files. A test fails if you forget.
 
 ## Data credits

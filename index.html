@@ -19,10 +19,13 @@
   <meta name="theme-color" content="#bfe0ea" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#16243f" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=8a12dde7">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="District">
+  <link rel="stylesheet" href="css/style.css?v=baae4686">
   <!-- npm run stamp adds ?v= codes, so an update never mixes old and new files. -->
   <script type="importmap">{"imports":{"./js/data.js":"./js/data.js?v=6371d50e","./js/logic.js":"./js/logic.js?v=c04bdbb3","./js/scenes.js":"./js/scenes.js?v=74f38fd2"}}</script>
-  <script type="module" src="js/app.js?v=56ce7a27"></script>
+  <script type="module" src="js/app.js?v=dc706a28"></script>
 </head>
 <body>
   <main>
@@ -73,6 +76,7 @@
 
       <section id="result" hidden>
         <button type="button" class="main" id="share">Share result</button>
+        <button type="button" id="copy" hidden>Copy result</button>
         <button type="button" class="main" id="next-round">Next district</button>
         <p id="share-status" role="status"></p>
         <textarea id="share-text" readonly rows="9" aria-label="Your result to copy" hidden></textarea>
@@ -105,6 +109,8 @@
     <p>In hard mode the state stays hidden for three guesses, and you can guess any district in India. Choose it before your first guess.</p>
     <p>A new district arrives at midnight India time. Practice games are unlimited and never change your streak.</p>
     <p>Distances run between one point in each district: usually its centre, or the main town for the newest districts. Bichom in Arunachal Pradesh is not in the list yet.</p>
+    <p id="install-tip">To keep the game on your phone, choose "Add to Home Screen" in your browser's menu. It opens like an app and works without internet. On an iPhone, the app keeps its own streak and stats, separate from Safari.</p>
+    <button type="button" id="install" hidden>Add to home screen</button>
     <form method="dialog"><button class="main">Close</button></form>
   </dialog>
 
