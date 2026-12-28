@@ -51,7 +51,7 @@ test('shared text never names a district', () => {
     const others = DISTRICTS.filter((d) => d.state === answer.state && d !== answer);
     for (const guesses of [others.slice(0, 6), [...others.slice(0, 2), answer]]) {
       const lines = shareText({ day: 1, state: answer.state, guesses, answer, streak: 3, url: '' }).split('\n');
-      assert.match(lines[0], /^Guess the District #1 [3X]\/6$/);
+      assert.match(lines[0], /^Kaunsa Zila #1 [3X]\/6$/);
       assert.equal(lines[1], `Hint: ${answer.state}`);
       for (const l of lines.slice(2, -1)) assert.doesNotMatch(l, /[a-z0-9]/i);
       assert.equal(lines.length, guesses.length + 3);

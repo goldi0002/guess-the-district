@@ -6,7 +6,7 @@
 // District and state names are never written here: they come from data.js and names-hi.js.
 
 const en = {
-  title: 'Guess the District',
+  title: 'Kaunsa Zila',
   'language.other': 'हिन्दी',
   'menu.found': 'Found',
   'menu.stats': 'Stats',
@@ -74,7 +74,7 @@ const en = {
   'about.wiki': 'Look up {name} on Wikipedia',
 
   // The result sent to friends. It must never name the district.
-  'share.score': 'Guess the District #{day} {tries}/{max}',
+  'share.score': 'Kaunsa Zila #{day} {tries}/{max}',
   'share.hint': 'Hint: {state}',
   'share.hard': 'Hard mode: state hidden',
   'share.streak': '🔥 {n} days in a row',
@@ -109,7 +109,7 @@ const en = {
 
 // Words used throughout: अंदाज़ा = guess, कोशिश = try, जवाब = answer, मुश्किल खेल = hard mode, लगातार = streak.
 const hi = {
-  title: 'ज़िला पहचानें',
+  title: 'कौन सा ज़िला',
   'language.other': 'English',
   'menu.found': 'मिले',
   'menu.stats': 'आँकड़े',
@@ -175,7 +175,7 @@ const hi = {
   'about.nearby': 'सबसे पास के ज़िले',
   'about.wiki': 'विकिपीडिया पर {name} के बारे में पढ़ें',
 
-  'share.score': 'ज़िला पहचानें #{day} {tries}/{max}',
+  'share.score': 'कौन सा ज़िला #{day} {tries}/{max}',
   'share.hint': 'संकेत: {state}',
   'share.hard': 'मुश्किल खेल: राज्य छिपा हुआ',
   'share.streak': '🔥 लगातार {n} दिन',

@@ -1,6 +1,6 @@
 {
-  "name": "Guess the District",
-  "short_name": "District",
+  "name": "Kaunsa Zila",
+  "short_name": "Kaunsa Zila",
   "description": "A new Indian district to find every day, in six tries.",
   "lang": "en",
   "start_url": "./",

@@ -112,9 +112,9 @@ const answer = { id: 1, name: 'Badapur', lat: 20, lon: 78 }, other = { id: 2, na
 
 test('the English share text is exactly as before', () => {
   const game = { day: 12, state: 'East', guesses: [other, answer], answer, streak: 3, url: 'https://example.test/' };
-  assert.equal(shareText(game), 'Guess the District #12 2/6\nHint: East\n🟨🟨⬜⬜⬜ ⬇️\n🟩🟩🟩🟩🟩 🎯\n🔥 3 days in a row\nhttps://example.test/');
+  assert.equal(shareText(game), 'Kaunsa Zila #12 2/6\nHint: East\n🟨🟨⬜⬜⬜ ⬇️\n🟩🟩🟩🟩🟩 🎯\n🔥 3 days in a row\nhttps://example.test/');
   assert.equal(shareText({ ...game, guesses: Array(6).fill(other), streak: 1, url: '', hard: true }),
-    `Guess the District #12 X/6\nHard mode: state hidden\n${Array(6).fill('🟨🟨🟨⬜⬜ ⬇️').join('\n')}`);
+    `Kaunsa Zila #12 X/6\nHard mode: state hidden\n${Array(6).fill('🟨🟨🟨⬜⬜ ⬇️').join('\n')}`);
 });
 
 test('the Hindi share text has the same grid and never names the district', () => {

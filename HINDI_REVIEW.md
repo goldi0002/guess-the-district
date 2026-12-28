@@ -8,7 +8,7 @@ Words in `{curly brackets}` are filled in by the game and must stay as they are.
 
 | Key | English | Hindi |
 | --- | --- | --- |
-| title | Guess the District | ज़िला पहचानें |
+| title | Kaunsa Zila | कौन सा ज़िला |
 | language.other | हिन्दी | English |
 | menu.found | Found | मिले |
 | menu.stats | Stats | आँकड़े |
@@ -65,7 +65,7 @@ Words in `{curly brackets}` are filled in by the game and must stay as they are.
 | fact.pop | Population ({year} census) | आबादी ({year} की जनगणना) |
 | about.nearby | Closest districts | सबसे पास के ज़िले |
 | about.wiki | Look up {name} on Wikipedia | विकिपीडिया पर {name} के बारे में पढ़ें |
-| share.score | Guess the District #{day} {tries}/{max} | ज़िला पहचानें #{day} {tries}/{max} |
+| share.score | Kaunsa Zila #{day} {tries}/{max} | कौन सा ज़िला #{day} {tries}/{max} |
 | share.hint | Hint: {state} | संकेत: {state} |
 | share.hard | Hard mode: state hidden | मुश्किल खेल: राज्य छिपा हुआ |
 | share.streak | 🔥 {n} days in a row | 🔥 लगातार {n} दिन |
