@@ -11,17 +11,28 @@ const code = (...parts) => parts.reduce((hash, part) => hash.update(part), creat
 const stamped = (p) => `${p}?v=${code(read(p))}`;
 const ICONS = ['icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
+/** The scripts that js/app.js needs before it can start. Those it loads later with import() are left out. */
+function neededAtStart(file = 'app.js', found = new Set()) {
+  for (const [, name] of read(`js/${file}`).matchAll(/^(?:import|export)\b[^;]*?from '\.\/([\w-]+\.js)'/gm)) {
+    if (!found.has(name)) neededAtStart(name, found.add(name));
+  }
+  return found;
+}
+
 export function stamp(html) {
   const modules = readdirSync(new URL('js/', root)).filter((f) => f !== 'app.js').sort();
   const imports = Object.fromEntries(modules.map((f) => [`./js/${f}`, `./${stamped(`js/${f}`)}`]));
+  const early = [...neededAtStart()].sort().map((f) => `  <link rel="modulepreload" href="${stamped(`js/${f}`)}">\n`).join('');
   return html
+    .replace(/ *<link rel="modulepreload"[^>]*>\n/g, '')
+    .replace(/ *<script type="module"/, (script) => early + script)
     .replace(/<script type="importmap">.*?<\/script>/s, `<script type="importmap">${JSON.stringify({ imports })}</script>`)
     .replace(/href="(css\/[\w-]+\.css)[^"]*"/g, (_, p) => `href="${stamped(p)}"`)
     .replace(/src="js\/app\.js[^"]*"/, `src="${stamped('js/app.js')}"`);
 }
 /** Fills in sw.js. Its version changes when anything the player loads changes. */
 export function stampWorker(worker, html) {
-  const files = [...html.matchAll(/"(?:\.\/)?((?:css|js)\/[\w-]+\.\w+\?v=\w{8})"/g)].map((m) => m[1]);
+  const files = [...new Set([...html.matchAll(/"(?:\.\/)?((?:css|js)\/[\w-]+\.\w+\?v=\w{8})"/g)].map((m) => m[1]))];
   const plain = ['manifest.webmanifest', 'icon.svg'];
   const version = code(html, ...plain.map(read), ...ICONS.map((p) => readFileSync(new URL(p, root))));
   return worker
