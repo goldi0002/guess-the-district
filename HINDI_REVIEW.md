@@ -131,4 +131,4 @@ Words in `{curly brackets}` are filled in by the game and must stay as they are.
 | counter.missed | Missed | नहीं मिला |
 | counter.you | You | आप |
 | counter.first | Most common wrong first guess: {name} | सबसे आम पहला गलत अंदाज़ा: {name} |
-| counter.help | When you finish the daily game, your guesses are added to everyone's totals. Nothing that identifies you is stored. | रोज़ का खेल पूरा होने पर आपके अंदाज़े सबके कुल नतीजों में जुड़ जाते हैं। आपकी पहचान बताने वाली कोई जानकारी नहीं रखी जाती। |
+| counter.help | Your first guess in the daily game adds one to the number of games started. When you finish, your guesses are added to everyone's totals. Nothing that identifies you is stored. | रोज़ के खेल में आपके पहले अंदाज़े पर शुरू हुए खेलों की गिनती में एक जुड़ता है। खेल पूरा होने पर आपके अंदाज़े सबके कुल नतीजों में जुड़ जाते हैं। आपकी पहचान बताने वाली कोई जानकारी नहीं रखी जाती। |

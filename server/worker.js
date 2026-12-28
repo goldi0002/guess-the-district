@@ -1,5 +1,6 @@
 // The daily results counter: a small Cloudflare Worker with a D1 database.
 //   POST /result  { day, guesses: [ids], hard, receipt }  counts one finished game and returns the day's totals
+//   POST /start   { day, hard, receipt }                  counts one game begun. Only the maker sees this number
 //   GET  /day/12                                          returns the totals for day 12
 // It stores totals only. There is nothing about a player: no name, address, device or list of guesses.
 import { DISTRICTS, ORDER } from '../js/data.js';
@@ -9,12 +10,20 @@ const byId = new Map(DISTRICTS.map((d) => [String(d.id), d]));
 const MAX_BODY = 1000; // a real result is far shorter
 const KEEP_RECEIPTS = 3; // days
 
+// A game played offline may arrive the next day.
+const goodDay = (day, today) => Number.isInteger(day) && day >= 1 && day <= today && day >= today - 1;
+const goodReceipt = (receipt) => typeof receipt === 'string' && /^[\w-]{16,40}$/.test(receipt);
+
+/** What a game that has begun adds to the totals, or null if it makes no sense. */
+export function readStart(start, today) {
+  const { day, hard, receipt } = start || {};
+  return goodDay(day, today) && goodReceipt(receipt) ? { day, receipt, adds: [['start', hard === true ? 'hard' : 'normal']] } : null;
+}
+
 /** What a result adds to the totals, or null if no real game could end this way. */
 export function readResult(result, today) {
   const { day, guesses, hard, receipt } = result || {};
-  // A game finished offline may arrive the next day.
-  if (!Number.isInteger(day) || day < 1 || day > today || day < today - 1) return null;
-  if (typeof receipt !== 'string' || !/^[\w-]{16,40}$/.test(receipt)) return null;
+  if (!goodDay(day, today) || !goodReceipt(receipt)) return null;
   if (!Array.isArray(guesses) || !guesses.length || guesses.length > MAX_GUESSES) return null;
   const ids = guesses.map(String), answer = String(dailyId(ORDER, day));
   if (new Set(ids).size !== ids.length || !ids.every((id) => byId.has(id))) return null;
@@ -42,7 +51,7 @@ async function count(db, { day, receipt, adds }) {
 
 /** The day's totals. Until enough people have played, it says only that they are not ready. */
 async function totals(db, day, least) {
-  const { results } = await db.prepare('SELECT kind, value, n FROM counts WHERE day = ?').bind(day).all();
+  const { results } = await db.prepare("SELECT kind, value, n FROM counts WHERE day = ? AND kind <> 'start'").bind(day).all();
   const wins = Array(MAX_GUESSES).fill(0);
   let missed = 0, first = null;
   for (const { kind, value, n } of results) {
@@ -60,17 +69,19 @@ export default {
     const reply = (status, body) => Response.json(body, { status, headers });
     const { pathname } = new URL(request.url), today = dayNumber(Date.now()), least = Number(env.LEAST_PLAYERS);
     try {
-      if (request.method === 'POST' && pathname === '/result') {
-        // Browsers always say which site a result comes from. This stops other sites, not a determined person.
+      if (request.method === 'POST' && ['/result', '/start'].includes(pathname)) {
+        const starting = pathname === '/start';
+        // Browsers always say which site a request comes from. This stops other sites, not a determined person.
         if (request.headers.get('Origin') !== env.SITE) return reply(403, { error: 'wrong site' });
         // The address is used only for this limit, and is not stored. Many phones share one, so the limit is generous.
         const from = request.headers.get('CF-Connecting-IP') || '';
-        if (env.LIMIT && !(await env.LIMIT.limit({ key: from })).success) return reply(429, { error: 'too many' });
+        if (env.LIMIT && !(await env.LIMIT.limit({ key: starting ? `start ${from}` : from })).success) return reply(429, { error: 'too many' });
         const text = await request.text();
         let result = null;
-        try { result = text.length <= MAX_BODY && readResult(JSON.parse(text), today); } catch { /* not JSON */ }
-        if (!result) return reply(400, { error: 'not a finished game' });
+        try { result = text.length <= MAX_BODY && (starting ? readStart : readResult)(JSON.parse(text), today); } catch { /* not JSON */ }
+        if (!result) return reply(400, { error: starting ? 'not a game' : 'not a finished game' });
         await count(env.DB, result);
+        if (starting) return reply(200, { counted: true });
         return reply(200, await totals(env.DB, result.day, least));
       }
       const day = Number(pathname.match(/^\/day\/(\d{1,6})$/)?.[1]);

@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DISTRICTS, ORDER } from '../js/data.js';
 import { dailyId, dayNumber } from '../js/logic.js';
-import { cleanReport, cleanTotals, newReport } from '../js/counter.js';
+import { cleanReport, cleanStart, cleanTotals, newReport, newStart } from '../js/counter.js';
 import { localDatabase } from '../server/local.mjs';
-import worker, { readResult } from '../server/worker.js';
+import worker, { readResult, readStart } from '../server/worker.js';
 
 const SITE = 'https://example.test', today = dayNumber(Date.now());
 const answer = DISTRICTS.find((d) => d.id === dailyId(ORDER, today));
@@ -15,7 +15,9 @@ const setup = (more = {}) => {
   const env = { DB: localDatabase(), SITE, LEAST_PLAYERS: 1, ...more };
   const call = (path, options) => worker.fetch(new Request(`https://counter.test${path}`, options), env);
   const send = (body, origin = SITE) => call('/result', { method: 'POST', headers: { Origin: origin }, body: typeof body === 'string' ? body : JSON.stringify(body) });
-  return { env, call, send, totals: async () => (await call(`/day/${today}`)).json() };
+  const start = (body, origin = SITE) => call('/start', { method: 'POST', headers: { Origin: origin }, body: JSON.stringify(body) });
+  const started = async () => (await env.DB.prepare("SELECT value, n FROM counts WHERE kind = 'start' ORDER BY value").all()).results.map((r) => ({ ...r }));
+  return { env, call, send, start, started, totals: async () => (await call(`/day/${today}`)).json() };
 };
 
 test('finished games add up to the day\'s totals', async () => {
@@ -95,4 +97,48 @@ test('the game shows only totals that make sense', () => {
   const good = { day: 3, ready: true, played: 60, wins: [10, 20, 10, 5, 5, 0], missed: 10, first: null };
   assert.equal(cleanTotals(good, 3), good);
   for (const x of [null, {}, { day: 3, ready: false }, { ...good, day: 4 }, { ...good, played: 61 }, { ...good, wins: [60] }, { ...good, missed: -1 }, { ...good, wins: ['<b>', 0, 0, 0, 0, 0] }]) assert.equal(cleanTotals(x, 3), null);
+});
+
+test('games started are counted once each, apart from finished games', async () => {
+  const { send, start, started, totals } = setup();
+  const one = newStart(today, { hard: false });
+  assert.deepEqual(await (await start(one)).json(), { counted: true });
+  await Promise.all([start(one), start(one)]);
+  await start(newStart(today, { hard: false }));
+  await start(newStart(today, { hard: true }));
+  assert.deepEqual(await started(), [{ value: 'hard', n: 1 }, { value: 'normal', n: 2 }]);
+  await send(game([answer.id]));
+  // Starts change nothing that players see
+  assert.deepEqual(await totals(), { day: today, ready: true, played: 1, wins: [1, 0, 0, 0, 0, 0], missed: 0, first: null });
+});
+
+test('a start says nothing but the day and the mode, and cannot be linked to the result', () => {
+  const save = { guesses: [near[0], answer.id], hard: false }, start = newStart(today, save);
+  assert.deepEqual(Object.keys(start).sort(), ['day', 'hard', 'receipt', 'sent']);
+  assert.notEqual(start.receipt, newReport(today, save).receipt);
+});
+
+test('starts that make no sense are refused', async () => {
+  const good = newStart(today, { hard: false });
+  assert.ok(readStart(good, today));
+  assert.ok(readStart({ ...good, day: today - 1 }, today) || today === 1);
+  for (const x of [null, {}, [], 'x', { ...good, day: today + 1 }, { ...good, day: today - 2 }, { ...good, day: '1' }, { ...good, receipt: 'x' }, { ...good, receipt: undefined }]) assert.equal(readStart(x, today), null, JSON.stringify(x));
+  const { start, started } = setup();
+  assert.equal((await start({})).status, 400);
+  assert.equal((await start(good, 'https://other.test')).status, 403);
+  assert.deepEqual(await started(), []);
+});
+
+test('many starts from one address never block its results', async () => {
+  const env = { LIMIT: { limit: async ({ key }) => ({ success: !key.startsWith('start') }) } };
+  const { start, send } = setup(env);
+  assert.equal((await start(newStart(today, { hard: false }))).status, 429);
+  assert.equal((await send(game([answer.id]))).status, 200);
+});
+
+test('the game ignores a damaged or old saved start', () => {
+  const start = newStart(today, { hard: false });
+  assert.equal(cleanStart(start, today), start);
+  assert.equal(cleanStart(start, today + 1), start);
+  for (const x of [null, 5, 'x', {}, { ...start, receipt: 1 }, { ...start, day: today - 5 }]) assert.equal(cleanStart(x, today), null);
 });

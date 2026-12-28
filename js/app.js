@@ -3,7 +3,8 @@ import { TEXT, makeT, pickLanguage } from './text.js';
 import { TEXT as REVEAL_TEXT, drawReveal } from './reveal.js';
 import { TEXT as COLLECTION_TEXT, COLLECTION_KEY, addFound, cleanFound, drawCollection } from './collection.js';
 import {
-  TEXT as COUNTER_TEXT, COUNTER_KEY, counterAddress, newReport, cleanReport, cleanTotals, sendReport, loadTotals, totalRows,
+  TEXT as COUNTER_TEXT, COUNTER_KEY, START_KEY, counterAddress, newReport, cleanReport, cleanTotals, sendReport, loadTotals,
+  totalRows, newStart, cleanStart, sendStart,
 } from './counter.js';
 import { terrainFor, timeOfDay, sceneLayers, paintLayer } from './scenes.js';
 import {
@@ -243,6 +244,24 @@ async function joinTotals() {
     showTotals();
   } catch { joining = false; }
 }
+/** Counts today's game once it has a guess. If that fails, the next guess or visit tries again. */
+let start = null, starting = false;
+async function countStart() {
+  if (!counter || starting) return;
+  start = cleanStart(read(START_KEY), day) ?? start; // another tab may have counted it already
+  if (start?.day !== day && daily.save.guesses.length) {
+    start = newStart(day, daily.save);
+    write(START_KEY, start);
+  }
+  if (!start || start.sent) return;
+  starting = true;
+  try {
+    await sendStart(counter, start);
+    start = { ...start, sent: true };
+    write(START_KEY, start);
+  } catch { /* tried again later */ }
+  starting = false;
+}
 /** Yesterday's game, if it was finished without internet. */
 async function sendLateReport() {
   const report = cleanReport(read(COUNTER_KEY), day);
@@ -430,6 +449,7 @@ $('form').addEventListener('submit', (e) => {
   if (problem) return render();
 
   game.save = addGuess(game.save, d.id, answer.id);
+  if (game === daily) countStart();
   const stored = game === daily ? write(DAILY_KEY, daily.save) : savePractice();
   collect(game);
   if (!stored) for (const id of ['message', 'share-status']) $(id).textContent = t('problem.storage'); // only one is on show
@@ -627,8 +647,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 collect(daily); // games won before the collection existed
 if (read(PRACTICE_KEY)) { loadPractice(); collect(practice); }
 $('counter-help').hidden = !counter;
-window.addEventListener('online', () => { if (status(daily.save, dailyAnswer.id) !== 'playing') joinTotals(); });
+window.addEventListener('online', () => { countStart(); if (status(daily.save, dailyAnswer.id) !== 'playing') joinTotals(); });
 sendLateReport();
+countStart();
 showLanguage();
 setMode(location.hash === '#practice' ? 'practice' : 'daily');
 loadHindiNames();

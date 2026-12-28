@@ -30,6 +30,7 @@ new one arrives at midnight India time.
 - No login and no ads. Your streak and collection stay in your browser
 
 When you finish a daily game, your guesses are added to anonymous totals, so everyone can see how the day went.
+The number of games started is counted too.
 [What the counter stores](server/README.md#what-is-stored)
 
 ## Run it on your computer
