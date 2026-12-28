@@ -312,7 +312,8 @@ async function paintLayers(key, scene) {
     canvas.width = Math.round(width * layer.copies * scale * layer.detail);
     canvas.height = Math.round(layer.height * scale * layer.detail);
     Object.assign(canvas.style, { top: `${(layer.top / height) * 100}%`, width: `${layer.copies * 100}%`, height: `${(layer.height / height) * 100}%` });
-    ctx.scale(scale * layer.detail, scale * layer.detail);
+    // Canvas sizes are whole pixels, so fill exactly that, or the last column can be left half painted.
+    ctx.scale(canvas.width / (width * layer.copies), canvas.height / layer.height);
     ctx.translate(0, -layer.top);
     const steps = paintLayer(ctx, layer.name, { ...scene, copies: layer.copies });
     while (!steps.next().done) {
