@@ -37,8 +37,9 @@ Use a source you can link to, with a licence that allows it. Never guess a distr
 - **Facts and Hindi names:** change `data/extra-corrections.json`, then run `npm run build-extra`. Run it after
   `build-data` too. `scripts/fetch-extra.mjs` downloads fresh data.
 
-Do not edit or delete `data/daily-order.json`. It fixes which district appears on which day. From day 32 on, no
-state comes up twice within a week. `npm run spread-order` made that order, and `build-data` keeps to it.
+Do not edit or delete `data/daily-order.json`. It fixes which district appears on which day. From day 4 on, no
+state comes up twice within a week. Days 4 to 17 are mostly in states with few districts, to be easier for new players.
+`npm run spread-order` made the rest of that order, and `build-data` keeps to it.
 
 If `js/data.js` changes, the counter must be put online again. See [server/README.md](server/README.md).
 

@@ -119,6 +119,7 @@ button.plain { min-height: 2.75rem; padding: 0 0.5rem; background: none; border:
 .ground { padding-top: 0.875rem; padding-bottom: 2rem; }
 .picker { display: flex; align-items: center; gap: 0.625rem; margin-bottom: 0.625rem; }
 .picker select { flex: 1; min-width: 0; padding: 0 0.5rem; background: var(--field); }
+#intro { margin-bottom: 0.75rem; }
 form label { display: block; margin-bottom: 0.25rem; }
 .entry { display: flex; gap: 0.5rem; }
 .combo { position: relative; flex: 1; min-width: 0; }

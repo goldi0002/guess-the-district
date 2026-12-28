@@ -25,8 +25,9 @@ const en = {
 
   'practice.state': 'Practice in state',
   'practice.any': 'Any state',
+  'guess.intro': 'Guess any district. We\'ll show how far away the answer is and which way to go.',
   'guess.label': 'Your guess',
-  'guess.in-state': 'Type a district',
+  'guess.in-state': 'Type or pick one',
   'guess.anywhere': 'Any district in India',
   'guess.list': 'Districts',
   'guess.submit': 'Guess',
@@ -128,8 +129,9 @@ const hi = {
 
   'practice.state': 'अभ्यास के लिए राज्य',
   'practice.any': 'कोई भी राज्य',
+  'guess.intro': 'कोई भी ज़िला चुनकर शुरू करें। हम बताएँगे कि जवाब कितनी दूर है और किस दिशा में है।',
   'guess.label': 'आपका अंदाज़ा',
-  'guess.in-state': 'ज़िले का नाम लिखें',
+  'guess.in-state': 'ज़िला लिखें या चुनें',
   'guess.anywhere': 'भारत का कोई भी ज़िला',
   'guess.list': 'ज़िले',
   'guess.submit': 'जाँचें',

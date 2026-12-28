@@ -48,9 +48,15 @@ test('adding districts leaves the coming days alone and still uses each one once
   assert.throws(() => updateOrder(old, [1, 3, 4], 3));
 });
 
-test('from day 32 on, a state never comes up twice within a week', () => {
+test('the first weeks are mostly in states with few districts, for new players', () => {
+  const states = DISTRICTS.map((d) => d.state), stateOn = (day) => DISTRICTS.find((d) => d.id === dailyId(ORDER, day)).state;
+  const sizes = Array.from({ length: 14 }, (_, i) => states.filter((s) => s === stateOn(i + 4)).length);
+  assert.ok(sizes.filter((n) => n < 25).length >= 12, String(sizes));
+});
+
+test('from day 4 on, a state never comes up twice within a week', () => {
   const states = new Map(DISTRICTS.map((d) => [d.id, d.state]));
-  for (let day = 32; day <= ORDER.length; day++) {
+  for (let day = 4; day <= ORDER.length; day++) {
     const near = Array.from({ length: GAP }, (_, i) => states.get(dailyId(ORDER, day - 1 - i)));
     assert.ok(!near.includes(states.get(dailyId(ORDER, day))), `day ${day}`);
   }

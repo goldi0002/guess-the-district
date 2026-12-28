@@ -25,8 +25,9 @@ Words in `{curly brackets}` are filled in by the game and must stay as they are.
 | stone.lost | This was the answer | यह था सही जवाब |
 | practice.state | Practice in state | अभ्यास के लिए राज्य |
 | practice.any | Any state | कोई भी राज्य |
+| guess.intro | Guess any district. We'll show how far away the answer is and which way to go. | कोई भी ज़िला चुनकर शुरू करें। हम बताएँगे कि जवाब कितनी दूर है और किस दिशा में है। |
 | guess.label | Your guess | आपका अंदाज़ा |
-| guess.in-state | Type a district | ज़िले का नाम लिखें |
+| guess.in-state | Type or pick one | ज़िला लिखें या चुनें |
 | guess.anywhere | Any district in India | भारत का कोई भी ज़िला |
 | guess.list | Districts | ज़िले |
 | guess.submit | Guess | जाँचें |

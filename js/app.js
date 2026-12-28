@@ -154,6 +154,7 @@ function render({ fresh = false } = {}) {
   $('picker').hidden = isDaily || save.hard;
   $('state').textContent = knowsState() ? stateOf(answer.state) : t('stone.which-state');
   $('hard-row').hidden = guesses.length > 0;
+  $('intro').hidden = guesses.length > 0 || summary(daily.save.stats).played > 0; // for newcomers
   $('hard').checked = save.hard;
   input.placeholder = t(knowsState() ? 'guess.in-state' : 'guess.anywhere');
   updateScene();
