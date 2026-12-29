@@ -10,10 +10,11 @@ import { terrainFor, timeOfDay, sceneLayers, paintLayer } from './scenes.js';
 import {
   MAX_GUESSES, DIRECTIONS, distanceKm, directionIndex, dayNumber, dailyId, msToNextDay, closeness,
   HARD_GUESSES, search, exactMatch, stateShown, restore, newSave, addGuess, status, currentStreak, shareText, summary,
-  practicePick, nearest, NO_HINDI,
+  practicePick, nearest, NO_HINDI, isNewcomer, tipStep,
 } from './logic.js';
 
 const DAILY_KEY = 'guess-the-district', PRACTICE_KEY = 'guess-the-district-practice', LANGUAGE_KEY = 'guess-the-district-lang';
+const SKIP_TIPS_KEY = 'guess-the-district-skip-tips';
 const $ = (id) => document.getElementById(id);
 const input = $('guess'), options = $('options');
 const byId = new Map(DISTRICTS.map((d) => [d.id, d]));
@@ -96,6 +97,7 @@ function loadPractice() {
 const phoneShare = matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function';
 
 let game = daily, shown = [], active = -1;
+let tipsSkipped = read(SKIP_TIPS_KEY) === true;
 const knowsState = () => stateShown(game.save, game.answer.id);
 const pool = () => (knowsState() ? listFor(game.answer.state) : sorted);
 
@@ -140,6 +142,17 @@ function board(node, district, answer, { hard = false, withState = false } = {})
   return node;
 }
 
+function showTip(guesses, answer, where) {
+  const step = tipStep(guesses.length), last = guesses.at(-1);
+  let text = t('tip.closer');
+  if (step === 'start') text = knowsState() ? t('tip.start', where) : t('tip.start-anywhere');
+  if (step === 'clue') {
+    const c = clue(last, answer);
+    text = t('tip.clue', { name: nameOf(last), km: c.km, dir: dirText(c.dir) });
+  }
+  $('tip').textContent = text;
+}
+
 function render({ fresh = false } = {}) {
   const { answer, save } = game;
   const isDaily = game === daily;
@@ -153,8 +166,15 @@ function render({ fresh = false } = {}) {
   $('streak').textContent = streak ? t('streak', { n: streak }) : '';
   $('picker').hidden = isDaily || save.hard;
   $('state').textContent = knowsState() ? stateOf(answer.state) : t('stone.which-state');
-  $('hard-row').hidden = guesses.length > 0;
-  $('intro').hidden = guesses.length > 0 || summary(daily.save.stats).played > 0; // for newcomers
+  const newcomer = isNewcomer(daily.save), guiding = newcomer && !over;
+  // Newcomers aren't offered hard mode, but one who already ticked it must be able to untick it.
+  $('hard-row').hidden = guesses.length > 0 || (newcomer && !save.hard);
+  $('question').hidden = !guiding;
+  $('guess-label').classList.toggle('sr-only', guiding); // the question says it
+  $('tips').hidden = !guiding || tipsSkipped;
+  const where = { state: stateOf(answer.state) };
+  $('question').textContent = knowsState() ? t('guide.question', where) : t('guide.question-anywhere');
+  if (guiding) showTip(guesses, answer, where);
   $('hard').checked = save.hard;
   input.placeholder = t(knowsState() ? 'guess.in-state' : 'guess.anywhere');
   updateScene();
@@ -528,6 +548,13 @@ $('hard').addEventListener('change', (e) => {
 $('next-round').addEventListener('click', () => { newRound(); startRound(); scrollTo({ top: 0 }); });
 $('mode-daily').addEventListener('click', () => setMode('daily'));
 $('mode-practice').addEventListener('click', () => setMode('practice'));
+
+$('skip-tips').addEventListener('click', () => {
+  tipsSkipped = true;
+  write(SKIP_TIPS_KEY, true);
+  $('tips').hidden = true;
+  input.focus({ preventScroll: true });
+});
 
 // Help and stats
 const inJharkhand = (name) => DISTRICTS.find((d) => d.state === 'Jharkhand' && d.name === name);

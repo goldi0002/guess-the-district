@@ -133,6 +133,12 @@ export function summary(stats) {
   return { played, won, percent: played ? Math.round((won / played) * 100) : 0 };
 }
 
+/** Someone who has not finished a daily game yet gets the how-to on the first screen. */
+export const isNewcomer = (save) => summary(save.stats).played === 0;
+
+/** Which tip a newcomer needs, going by how many guesses they have made. */
+export const tipStep = (guesses) => ['start', 'clue'][guesses] ?? 'closer';
+
 /** Makes stored data safe to use, and clears the guesses when the day has changed. */
 export function restore(saved, day, validIds, answerId) {
   const s = newSave(day);

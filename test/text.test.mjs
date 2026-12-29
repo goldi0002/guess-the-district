@@ -5,7 +5,7 @@ import { TEXT as MAIN_TEXT, makeT, pickLanguage } from '../js/text.js';
 import { TEXT as REVEAL_TEXT } from '../js/reveal.js';
 import { TEXT as COLLECTION_TEXT } from '../js/collection.js';
 import { TEXT as COUNTER_TEXT } from '../js/counter.js';
-import { search, exactMatch, normalise, shareText } from '../js/logic.js';
+import { search, exactMatch, normalise, shareText, isNewcomer, tipStep } from '../js/logic.js';
 import { DISTRICTS } from '../js/data.js';
 
 // Every screen's words together, as the game uses them
@@ -138,4 +138,23 @@ test('Hindi suggestions stay while a name with a nasal is being typed', () => {
   const d = { id: 1, name: 'Chandrapur', state: 'Maharashtra', aliases: [] };
   const names = { NAMES_HI: { 1: 'चंद्रपुर' }, STATES_HI: {} };
   for (const typed of ['च', 'चन', 'चन्', 'चन्द', 'चन्द्रपुर', 'चं', 'चंद']) assert.deepEqual(search([d], typed, names), [d], typed);
+});
+
+test('a newcomer is asked which district of the state it is', () => {
+  const t = makeT('en', TEXT);
+  assert.equal(t('guide.question', { state: 'Karnataka' }), 'Which district of Karnataka is it?');
+  assert.equal(t('tip.start', { state: 'Karnataka' }), 'Tap the box and pick any district of Karnataka.');
+  assert.ok(!t('guide.question-anywhere').includes('{'));
+});
+
+test('someone is a newcomer until they finish a daily game', () => {
+  assert.equal(isNewcomer({ stats: { wins: [0, 0, 0, 0, 0, 0], losses: 0 } }), true);
+  assert.equal(isNewcomer({ stats: { wins: [0, 0, 1, 0, 0, 0], losses: 0 } }), false);
+  assert.equal(isNewcomer({ stats: { wins: [0, 0, 0, 0, 0, 0], losses: 1 } }), false);
+});
+
+test('the tips follow the guesses: how to start, how to read the clue, then what closer looks like', () => {
+  assert.deepEqual([0, 1, 2, 3, 5].map(tipStep), ['start', 'clue', 'closer', 'closer', 'closer']);
+  const t = makeT('en', TEXT);
+  assert.equal(t('tip.clue', { name: 'Mysuru', km: '140 km', dir: 'north' }), 'The answer is 140 km north of Mysuru. Pick a district in that direction.');
 });
