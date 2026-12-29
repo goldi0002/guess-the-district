@@ -9,7 +9,7 @@ import {
 import { terrainFor, timeOfDay, sceneLayers, paintLayer } from './scenes.js';
 import {
   MAX_GUESSES, DIRECTIONS, distanceKm, directionIndex, dayNumber, dailyId, msToNextDay, closeness,
-  HARD_GUESSES, search, exactMatch, stateShown, restore, newSave, addGuess, status, currentStreak, shareText, summary,
+  HARD_GUESSES, search, shortlist, exactMatch, stateShown, restore, newSave, addGuess, status, currentStreak, shareText, summary,
   practicePick, nearest, NO_HINDI, isNewcomer, tipStep,
 } from './logic.js';
 
@@ -20,7 +20,6 @@ const input = $('guess'), options = $('options');
 const byId = new Map(DISTRICTS.map((d) => [d.id, d]));
 const day = dayNumber(Date.now());
 const dailyAnswer = byId.get(dailyId(ORDER, day));
-const MAX_OPTIONS = 60;
 /** Loads a saved game. In hard mode any district can have been guessed. */
 const restoreGame = (saved, forDay, answer) => (
   restore(saved, forDay, new Set((saved?.hard === true ? DISTRICTS : listFor(answer.state)).map((d) => d.id)), answer.id));
@@ -398,7 +397,7 @@ function closeOptions() {
 }
 function openOptions() {
   const open = pool().filter((d) => !game.save.guesses.includes(d.id));
-  shown = !knowsState() && !input.value.trim() ? [] : search(open, input.value, hindi).slice(0, MAX_OPTIONS);
+  shown = !knowsState() && !input.value.trim() ? [] : shortlist(search(open, input.value, hindi), knowsState());
   active = -1;
   input.removeAttribute('aria-activedescendant');
   options.replaceChildren(...shown.map((d, i) => {

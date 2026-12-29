@@ -94,6 +94,9 @@ for (const d of used) {
 // Other names people type: old names and main cities. For search only, never shown.
 const searchNames = new Map(Object.entries(JSON.parse(read('data/search-names.json'))));
 
+// A name listed there belongs to that district alone, whatever GeoNames says about its neighbours.
+const claimed = new Map([...searchNames].flatMap(([k, names]) => names.map((a) => [`${k.split('|')[0]}|${key(a)}`, k])));
+
 // Latin-script alternate spellings, for search only.
 for (const d of used) {
   const taken = new Set(used.filter((o) => o !== d && o.state === d.state).map((o) => key(o.name)));
@@ -102,7 +105,8 @@ for (const d of used) {
     if (!/^[\p{Script=Latin}\s.'-]+$/u.test(a) || !/^\p{Lu}/u.test(a) || /^[A-Z]{1,4}$/.test(a)) continue;
     if (/\b(de|di|du|of|Distretto|Distrikt|Distrito|dystrykt)\b/i.test(a)) continue;
     const k = key(a);
-    if (k.length < 3 || k === key(d.name) || taken.has(k) || found.has(k)) continue;
+    const owner = claimed.get(`${d.state}|${k}`);
+    if (k.length < 3 || k === key(d.name) || taken.has(k) || found.has(k) || (owner && owner !== `${d.state}|${d.name}`)) continue;
     found.set(k, tidy(a));
   }
   const extra = searchNames.get(`${d.state}|${d.name}`) || [];

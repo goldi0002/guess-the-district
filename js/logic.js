@@ -97,14 +97,22 @@ export function search(districts, text, hindi = NO_HINDI) {
   return found.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 }
 
+/** How many matches the pick list shows while the state is hidden. A known state's list is shown whole. */
+export const MAX_OPTIONS = 60;
+export const shortlist = (found, stateKnown) => (stateKnown ? found : found.slice(0, MAX_OPTIONS));
+
 /** The one district meant by fully typed text, or null. In a list with several states, the state can follow the name. */
 export function exactMatch(districts, text, hindi = NO_HINDI) {
   const q = normalise(text);
   if (!q) return null;
+  const named = (d) => namesOf(d, hindi).includes(q);
+  const aliased = (d) => d.aliases.some((a) => normalise(a) === q);
+  // Within one state its own name wins. Across states an old name in one is as likely to be meant.
+  const oneState = districts.every((d) => d.state === districts[0].state);
   const tests = [
     (d) => namesOf(d, hindi).some((name) => statesOf(d, hindi).some((state) => name + state === q)),
-    (d) => namesOf(d, hindi).includes(q),
-    (d) => d.aliases.some((a) => normalise(a) === q),
+    (d) => d.aliases.map(normalise).some((alias) => statesOf(d, hindi).some((state) => alias + state === q)),
+    ...(oneState ? [named, aliased] : [(d) => named(d) || aliased(d)]),
   ];
   for (const same of tests) {
     const found = districts.filter(same);
