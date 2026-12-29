@@ -9,7 +9,7 @@ import {
 import { terrainFor, timeOfDay, sceneLayers, paintLayer } from './scenes.js';
 import {
   MAX_GUESSES, DIRECTIONS, distanceKm, directionIndex, dayNumber, dailyId, msToNextDay, closeness,
-  HARD_GUESSES, search, shortlist, exactMatch, stateShown, restore, newSave, addGuess, status, currentStreak, shareText, summary,
+  HARD_GUESSES, search, shortlist, guessFor, stateShown, restore, newSave, addGuess, status, currentStreak, shareText, summary,
   practicePick, nearest, NO_HINDI, isNewcomer, tipStep,
 } from './logic.js';
 
@@ -195,6 +195,16 @@ function render({ fresh = false } = {}) {
   const boards = guesses.map((d) => board(el('li'), d, answer, { hard: save.hard, withState: !knowsState() || d.state !== answer.state }));
   if (fresh) boards.at(-1).classList.add('new');
   $('guesses').replaceChildren(...boards.reverse());
+  // What the box would otherwise hide on a phone: the state and the clues so far.
+  $('recap').replaceChildren(...(!guesses.length ? [] : [
+    ...(knowsState() ? [el('b', '', stateOf(answer.state))] : []),
+    ...guesses.map((d) => {
+      const c = clue(d, answer);
+      const chip = el('span');
+      chip.append(`${nameOf(d)} ${c.km}`, arrow(c.dir));
+      return chip;
+    }),
+  ]));
 
   $('form').hidden = over;
   $('result').hidden = !over;
@@ -431,7 +441,7 @@ input.addEventListener('focus', () => {
   openOptions();
   if (matchMedia('(pointer: coarse)').matches) {
     document.body.classList.add('typing');
-    $('guess-label').scrollIntoView({ block: 'start' });
+    $($('recap').hasChildNodes() ? 'recap' : 'guess-label').scrollIntoView({ block: 'start' });
   }
 });
 input.addEventListener('click', () => { if (options.hidden) openOptions(); });
@@ -448,6 +458,8 @@ input.addEventListener('keydown', (e) => {
     choose(shown[active]);
   }
 });
+// Pressing Guess must not take focus from the box: the page would shift and the press would be lost.
+$('form').querySelector('[type="submit"]').addEventListener('mousedown', (e) => e.preventDefault());
 options.addEventListener('pointerdown', (e) => e.preventDefault()); // keep focus in the box while scrolling
 options.addEventListener('mousedown', (e) => e.preventDefault());
 options.addEventListener('click', (e) => {
@@ -461,13 +473,16 @@ $('form').addEventListener('submit', (e) => {
   if (game === daily) syncDaily();
   const { answer } = game;
   if (status(game.save, answer.id) !== 'playing') return render();
-  const d = exactMatch(pool(), input.value, hindi);
+  const d = guessFor(pool(), input.value, hindi);
   let problem = '';
   if (!input.value.trim()) problem = t('problem.empty');
   else if (!d) problem = knowsState() ? t('problem.unknown-in-state', { state: stateOf(answer.state) }) : t('problem.unknown');
   else if (game.save.guesses.includes(d.id)) problem = t('problem.repeat', { name: nameOf(d) });
   $('message').textContent = problem;
-  if (problem) return render();
+  if (problem) {
+    closeOptions(); // the list would cover the message
+    return render();
+  }
 
   game.save = addGuess(game.save, d.id, answer.id);
   if (game === daily) countStart();

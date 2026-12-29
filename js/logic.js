@@ -121,6 +121,19 @@ export function exactMatch(districts, text, hindi = NO_HINDI) {
   return null;
 }
 
+/**
+ * The district to count as a guess: the one fully typed, or the only one that part of a name can mean.
+ * A misspelling is never turned into a guess, since a wrong one costs a try.
+ */
+export function guessFor(districts, text, hindi = NO_HINDI) {
+  const exact = exactMatch(districts, text, hindi);
+  const q = normalise(text);
+  if (exact || q.length < 3) return exact;
+  const found = districts.filter((d) => namesOf(d, hindi).some((n) => n.includes(q))
+    || d.aliases.some((a) => normalise(a).startsWith(q)));
+  return found.length === 1 ? found[0] : null;
+}
+
 /** wins[0] counts games won on the first try, wins[5] on the sixth. */
 export const newStats = () => ({ wins: Array(MAX_GUESSES).fill(0), losses: 0, best: 0 });
 export const newSave = (day) => ({ day, guesses: [], streak: 0, lastWin: null, stats: newStats(), hard: false });

@@ -150,6 +150,10 @@ form .hard { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75
 #message { min-height: 1.5rem; padding: 0.25rem 0; color: var(--error); }
 /* Room to scroll the box above a phone keyboard. */
 body.typing .ground { padding-bottom: 70vh; }
+#recap { display: none; }
+body.typing #recap:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin-bottom: 0.5rem; font-size: 0.875rem; }
+#recap span { display: inline-flex; align-items: center; gap: 0.25rem; }
+#recap .arrow { width: 1em; height: 1em; }
 
 #result { display: grid; gap: 0.5rem; padding-bottom: 1rem; text-align: center; }
 #result p:empty { display: none; }
