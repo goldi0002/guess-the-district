@@ -26,21 +26,21 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="Kaunsa Zila">
-  <link rel="stylesheet" href="css/style.css?v=8c170536">
+  <link rel="stylesheet" href="css/style.css?v=75a4b0bd">
   <link rel="stylesheet" href="css/scenery.css?v=49ff832e">
   <link rel="stylesheet" href="css/reveal.css?v=2c73a754">
   <link rel="stylesheet" href="css/collection.css?v=68d8b4da">
   <!-- npm run stamp adds ?v= codes, so an update never mixes old and new files. It also adds the modulepreload
        links, so the browser fetches all the scripts together. They must stay below the import map. -->
-  <script type="importmap">{"imports":{"./js/collection.js":"./js/collection.js?v=86137c41","./js/counter.js":"./js/counter.js?v=7ffd0751","./js/data.js":"./js/data.js?v=111a571e","./js/facts.js":"./js/facts.js?v=701bf1de","./js/logic.js":"./js/logic.js?v=8c88dcef","./js/names-hi.js":"./js/names-hi.js?v=39d7ab9c","./js/reveal.js":"./js/reveal.js?v=0b0e56a9","./js/scenes.js":"./js/scenes.js?v=e14aa724","./js/text.js":"./js/text.js?v=6928199a"}}</script>
+  <script type="importmap">{"imports":{"./js/collection.js":"./js/collection.js?v=86137c41","./js/counter.js":"./js/counter.js?v=7ffd0751","./js/data.js":"./js/data.js?v=111a571e","./js/facts.js":"./js/facts.js?v=701bf1de","./js/logic.js":"./js/logic.js?v=1c5a6f36","./js/names-hi.js":"./js/names-hi.js?v=39d7ab9c","./js/reveal.js":"./js/reveal.js?v=0b0e56a9","./js/scenes.js":"./js/scenes.js?v=e14aa724","./js/text.js":"./js/text.js?v=025eb15d"}}</script>
   <link rel="modulepreload" href="js/collection.js?v=86137c41">
   <link rel="modulepreload" href="js/counter.js?v=7ffd0751">
   <link rel="modulepreload" href="js/data.js?v=111a571e">
-  <link rel="modulepreload" href="js/logic.js?v=8c88dcef">
+  <link rel="modulepreload" href="js/logic.js?v=1c5a6f36">
   <link rel="modulepreload" href="js/reveal.js?v=0b0e56a9">
   <link rel="modulepreload" href="js/scenes.js?v=e14aa724">
-  <link rel="modulepreload" href="js/text.js?v=6928199a">
-  <script type="module" src="js/app.js?v=518f7f7e"></script>
+  <link rel="modulepreload" href="js/text.js?v=025eb15d">
+  <script type="module" src="js/app.js?v=a2588cb7"></script>
 </head>
 <body>
   <main>
@@ -77,7 +77,7 @@
       </p>
 
       <form id="form" autocomplete="off" novalidate>
-        <p id="intro" data-t="guess.intro" hidden>Guess any district. We'll show how far away the answer is and which way to go.</p>
+        <p id="question" hidden></p>
         <label for="guess" id="guess-label" data-t="guess.label">Your guess</label>
         <div class="entry">
           <div class="combo">
@@ -89,6 +89,10 @@
           <button type="submit" class="main" data-t="guess.submit">Guess</button>
         </div>
         <p id="message" role="alert"></p>
+        <div id="tips" hidden>
+          <p id="tip"></p>
+          <button type="button" class="plain" id="skip-tips" data-t="tip.skip">Skip tips</button>
+        </div>
         <label class="hard" id="hard-row"><input type="checkbox" id="hard"> <span data-t="guess.hard">Hard mode: hide the state for three guesses</span></label>
       </form>
 
