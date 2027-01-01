@@ -90,6 +90,8 @@ const en = {
   'credit.source': 'District data from',
   'credit.licence': ', licensed under',
   'credit.edited': ', with some names edited. Facts and Hindi names from Wikidata.',
+  'credit.also': 'Also by the maker of this game:',
+  'credit.ovi': 'Ovi, a free URL shortener',
 
   'help.title': 'How to play',
   'help.goal': 'Find the mystery district in six tries. The yellow top of the stone shows its state.',
@@ -197,6 +199,8 @@ const hi = {
   'credit.source': 'ज़िलों की जानकारी:',
   'credit.licence': ', लाइसेंस:',
   'credit.edited': '। कुछ नाम सुधारे गए हैं। जानकारी और हिंदी नाम Wikidata से।',
+  'credit.also': 'इस खेल के निर्माता की ओर से:',
+  'credit.ovi': 'Ovi, मुफ़्त URL शॉर्टनर',
 
   'help.title': 'कैसे खेलें',
   'help.goal': 'छह कोशिशों में छिपा हुआ ज़िला पहचानें। पत्थर के ऊपर पीले हिस्से में उसका राज्य लिखा है।',
