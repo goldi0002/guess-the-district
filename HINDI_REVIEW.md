@@ -25,9 +25,15 @@ Words in `{curly brackets}` are filled in by the game and must stay as they are.
 | stone.lost | This was the answer | यह था सही जवाब |
 | practice.state | Practice in state | अभ्यास के लिए राज्य |
 | practice.any | Any state | कोई भी राज्य |
-| guess.intro | Guess any district. We'll show how far away the answer is and which way to go. | कोई भी ज़िला चुनकर शुरू करें। हम बताएँगे कि जवाब कितनी दूर है और किस दिशा में है। |
+| guide.question | Which district of {state} is it? | यह {state} का कौन सा ज़िला है? |
+| guide.question-anywhere | Which district in India is it? | यह भारत का कौन सा ज़िला है? |
+| tip.start | Tap the box and pick any district of {state}. | बॉक्स दबाएँ और {state} का कोई भी ज़िला चुनें। |
+| tip.start-anywhere | Tap the box and pick any district in India. | बॉक्स दबाएँ और भारत का कोई भी ज़िला चुनें। |
+| tip.clue | The answer is {km} {dir} of {name}. Pick a district in that direction. | जवाब {name} से {km} दूर, {dir} में है। उस दिशा का कोई ज़िला चुनें। |
+| tip.closer | More yellow blocks mean you are closer. Keep going! | जितने ज़्यादा पीले खाने, आप उतने ही पास। लगे रहें! |
+| tip.skip | Skip tips | सुझाव बंद करें |
 | guess.label | Your guess | आपका अंदाज़ा |
-| guess.in-state | Type or pick one | ज़िला लिखें या चुनें |
+| guess.in-state | Tap to pick a district | ज़िला चुनने के लिए दबाएँ |
 | guess.anywhere | Any district in India | भारत का कोई भी ज़िला |
 | guess.list | Districts | ज़िले |
 | guess.submit | Guess | जाँचें |
@@ -73,6 +79,8 @@ Words in `{curly brackets}` are filled in by the game and must stay as they are.
 | credit.source | District data from | ज़िलों की जानकारी: |
 | credit.licence | , licensed under | , लाइसेंस: |
 | credit.edited | , with some names edited. Facts and Hindi names from Wikidata. | । कुछ नाम सुधारे गए हैं। जानकारी और हिंदी नाम Wikidata से। |
+| credit.also | Also by the maker of this game: | इस खेल के निर्माता की ओर से: |
+| credit.ovi | Ovi, a free URL shortener | Ovi, मुफ़्त URL शॉर्टनर |
 | help.title | How to play | कैसे खेलें |
 | help.goal | Find the mystery district in six tries. The yellow top of the stone shows its state. | छह कोशिशों में छिपा हुआ ज़िला पहचानें। पत्थर के ऊपर पीले हिस्से में उसका राज्य लिखा है। |
 | help.board | After each guess, a green board shows how far away the answer is and which way to go. | हर अंदाज़े के बाद हरा बोर्ड बताता है कि जवाब कितनी दूर है और किस दिशा में है। |
